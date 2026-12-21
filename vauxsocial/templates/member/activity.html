@@ -6,6 +6,9 @@
   <h1>Activity</h1>
   <h2>Credits</h2>
   <table><tbody>{% for r in rows %}<tr><td>{{ r.reason }}<br><span class="muted" style="font-size:13px">{{ r.created_at|nicedate }}</span></td><td style="text-align:right" class="{{ 'pos' if r.delta > 0 else 'neg' }}"><b>{{ '%+d'|format(r.delta) }}</b></td></tr>{% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}</tbody></table>
+  <h2>Webshop orders</h2>
+  {% if orders %}<p class="muted">You've saved {{ saved|money }} with your code.</p>{% endif %}
+  <table><tbody>{% for o in orders %}<tr><td>Order {{ o.order_name or o.order_ref }}<br><span class="muted" style="font-size:13px">{{ o.created_at|nicedate }}</span></td><td style="text-align:right">{{ o.total_pence|money }} · <span class="pos">saved {{ o.saved_pence|money }}</span></td></tr>{% else %}<tr><td class="muted">Orders using {{ m.discount_code or 'your code' }} at vaux.beer show here.</td></tr>{% endfor %}</tbody></table>
   <h2>Payments</h2>
   <table><tbody>{% for p in pays %}<tr><td>{{ p.plan|capitalize }} payment<br><span class="muted" style="font-size:13px">{{ p.created_at|nicedate }}</span></td><td style="text-align:right">{{ p.amount_pence|money }} · {{ p.status }}</td></tr>{% endfor %}</tbody></table>
 </div>

@@ -35,3 +35,11 @@ services:
         sync: false
       - key: STRIPE_PRICE_ANNUAL
         sync: false
+      - key: SHOPIFY_STORE
+        sync: false
+      - key: SHOPIFY_CLIENT_ID
+        sync: false
+      - key: SHOPIFY_CLIENT_SECRET
+        sync: false
+      - key: SHOPIFY_WEBHOOK_SECRET
+        sync: false

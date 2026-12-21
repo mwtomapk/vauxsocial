@@ -114,7 +114,9 @@ def activity():
     m = current_member()
     rows = q("SELECT * FROM credit_ledger WHERE member_id=? ORDER BY id DESC LIMIT 200", (m["id"],))
     pays = q("SELECT * FROM payments WHERE member_id=? ORDER BY id DESC LIMIT 50", (m["id"],))
-    return render_template("member/activity.html", m=m, rows=rows, pays=pays)
+    orders = q("SELECT * FROM shop_orders WHERE member_id=? ORDER BY id DESC LIMIT 100", (m["id"],))
+    saved = sum(o["saved_pence"] for o in orders)
+    return render_template("member/activity.html", m=m, rows=rows, pays=pays, orders=orders, saved=saved)
 
 
 @bp.route("/account", methods=["GET", "POST"])
@@ -124,6 +126,12 @@ def account():
     if request.method == "POST":
         action = request.form.get("action")
         live = not current_app.config["VS"].demo_payments and m["stripe_subscription_id"]
+        if action == "news":
+            from ..db import ex
+            on = 1 if request.form.get("news_ok") else 0
+            ex("UPDATE members SET news_ok=? WHERE id=?", (on, m["id"]))
+            flash("Email preferences saved.")
+            return redirect(url_for("member.account"))
         if action == "billing" and live:
             return redirect(payments.billing_page_url(m), 303)
         if action == "cancel":

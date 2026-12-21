@@ -31,7 +31,8 @@ def create_app(cfg=None):
     from .web.member import bp as member_bp
     from .web.admin import bp as admin_bp
     from .web.stripe_hook import bp as stripe_bp
-    for bp in (auth_bp, public_bp, member_bp, admin_bp, stripe_bp):
+    from .web.shopify_hook import bp as shopify_bp
+    for bp in (auth_bp, public_bp, member_bp, admin_bp, stripe_bp, shopify_bp):
         app.register_blueprint(bp)
 
     _filters(app)
@@ -47,7 +48,7 @@ def _csrf(app):
     def _check():
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(16)
-        if request.method == "POST" and request.endpoint != "stripe_hook.webhook" and not app.config.get("TESTING_NO_CSRF"):
+        if request.method == "POST" and request.endpoint not in ("stripe_hook.webhook", "shopify_hook.orders") and not app.config.get("TESTING_NO_CSRF"):
             if request.form.get("csrf") != session.get("csrf"):
                 abort(400, "This form has expired. Go back, refresh the page and try again.")
 

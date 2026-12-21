@@ -41,9 +41,27 @@ def ex(sql, args=()):
     return cur.lastrowid
 
 
+NEW_COLUMNS = [
+    ("members", "news_ok", "INTEGER NOT NULL DEFAULT 0"),
+    ("members", "unsub_token", "TEXT"),
+    ("members", "discount_code", "TEXT"),
+    ("members", "shopify_customer_id", "TEXT"),
+    ("members", "shopify_discount_id", "TEXT"),
+    ("bookings", "reminded", "INTEGER NOT NULL DEFAULT 0"),
+]
+
+
+def _migrate(conn):
+    for table, col, decl in NEW_COLUMNS:
+        cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+        if col not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+
+
 def init_schema(conn):
     with open(os.path.join(os.path.dirname(__file__), "schema.sql")) as f:
         conn.executescript(f.read())
+    _migrate(conn)
     for k, v in DEFAULT_SETTINGS.items():
         conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?, ?)", (k, v))
     if conn.execute("SELECT COUNT(*) FROM rewards").fetchone()[0] == 0:

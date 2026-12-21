@@ -14,6 +14,7 @@ DEFAULT_SETTINGS = {
     "staff_pin": "1234",
     "booking_cancel_hours": "48",
     "join_open": "1",
+    "whatsapp_url": "",
 }
 
 
@@ -35,6 +36,11 @@ class Config:
         self.STRIPE_PRICE_ANNUAL = env.get("STRIPE_PRICE_ANNUAL", "")
         self.RESEND_API_KEY = env.get("RESEND_API_KEY", "")
         self.MAIL_FROM = env.get("MAIL_FROM", "Vaux Social <club@vauxsocial.co.uk>")
+        self.SHOPIFY_STORE = env.get("SHOPIFY_STORE", "").replace("https://", "").replace(".myshopify.com", "").strip("/ ")
+        self.SHOPIFY_CLIENT_ID = env.get("SHOPIFY_CLIENT_ID", "")
+        self.SHOPIFY_CLIENT_SECRET = env.get("SHOPIFY_CLIENT_SECRET", "")
+        self.SHOPIFY_ACCESS_TOKEN = env.get("SHOPIFY_ACCESS_TOKEN", "")
+        self.SHOPIFY_WEBHOOK_SECRET = env.get("SHOPIFY_WEBHOOK_SECRET", "")
         self.SCHEDULER = env.get("SCHEDULER", "true").lower() not in ("0", "false", "no")
         for k, v in overrides.items():
             setattr(self, k, v)
@@ -42,6 +48,10 @@ class Config:
     @property
     def demo_payments(self):
         return not self.STRIPE_SECRET_KEY
+
+    @property
+    def demo_shopify(self):
+        return not (self.SHOPIFY_STORE and (self.SHOPIFY_ACCESS_TOKEN or (self.SHOPIFY_CLIENT_ID and self.SHOPIFY_CLIENT_SECRET)))
 
     @property
     def demo_mail(self):

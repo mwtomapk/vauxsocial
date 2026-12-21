@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Messages · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>Messages</h1>
+<p class="muted">Email news and offers to members. Only members who ticked to receive news get them, with an unsubscribe link. Messages to a tasting night's guests go to everyone booked.</p>
+{% if cfg.demo_mail %}<div class="flash err">Demo mode: emails are stored below but not sent. Add a Resend key to send for real.</div>{% endif %}
+<form method="post" class="card stack" style="max-width:720px">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label for="audience">Send to</label><select id="audience" name="audience">
+{% for k, l in audiences %}<option value="{{ k }}">{{ l }} ({{ counts[k] }})</option>{% endfor %}
+{% for e in events %}<option value="event:{{ e.id }}">Booked on {{ e.title }}, {{ e.starts_at|nicedate }} ({{ counts['event:' ~ e.id] }})</option>{% endfor %}
+</select></div>
+<div><label for="subject">Subject</label><input id="subject" name="subject" type="text" required></div>
+<div><label for="body">Message</label><textarea id="body" name="body" style="min-height:180px" required placeholder="Each email starts 'Hi [first name],' and ends with the Vaux Social sign-off."></textarea></div>
+<label class="check"><input type="checkbox" name="confirm" value="yes"> I've checked it and want to send it now</label>
+<button class="btn" style="align-self:flex-start">Send</button>
+</form>
+<h2>Sent messages</h2>
+<div class="tablebox"><table><thead><tr><th>Subject</th><th>To</th><th>Sent</th><th>When</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.subject }}</td><td>{{ h.audience }}</td><td>{{ h.sent_count }}</td><td>{{ h.created_at|nicedate }}</td></tr>{% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Latest emails (all kinds)</h2>
+<div class="tablebox"><table><thead><tr><th>To</th><th>Kind</th><th>Subject</th><th>Status</th><th>When</th></tr></thead><tbody>
+{% for e in recent %}<tr><td>{{ e.to_email }}</td><td>{{ e.kind }}</td><td><a href="{{ url_for('admin.email_view', eid=e.id) }}">{{ e.subject }}</a></td><td>{{ e.status }}</td><td>{{ e.created_at|nicedate }}</td></tr>{% else %}<tr><td colspan="5" class="muted">None yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</div>{% endblock %}

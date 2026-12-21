@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Email · Admin{% endblock %}
+{% block body %}<div class="wrap narrow">{% include "admin/_nav.html" %}
+{% if e %}<h1 style="font-size:24px">{{ e.subject }}</h1><p class="muted">To {{ e.to_email }} · {{ e.kind }} · {{ e.status }} · {{ e.created_at }}</p>
+<pre class="card" style="white-space:pre-wrap;font:15px/1.6 Montserrat,sans-serif">{{ e.body }}</pre>{% else %}<p>Not found.</p>{% endif %}
+<p><a href="{{ url_for('admin.messages') }}">Back to messages</a></p></div>{% endblock %}

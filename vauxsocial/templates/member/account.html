@@ -11,6 +11,10 @@
     <div class="row"><span class="muted">Next payment</span><span>{{ m.next_payment_on|nicedate if m.status=='active' else 'None' }}</span></div>
     <div class="row"><span class="muted">Email</span><span>{{ m.email }}</span></div>
   </div>
+  <form method="post" class="card stack"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="news">
+    <label class="check"><input type="checkbox" name="news_ok" value="1" {% if m.news_ok %}checked{% endif %}> Email me news and member offers</label>
+    <span class="muted" style="font-size:14px">Emails about your membership, credits and bookings always come.</span>
+    <button class="btn small" style="align-self:flex-start">Save</button></form>
   {% if m.stripe_customer_id and not cfg.demo_payments %}
   <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="billing"><button class="btn white">Update card, switch plan or see receipts</button></form>
   <p class="muted" style="font-size:14px">Opens Stripe's secure page. We never see or store your card details.</p>

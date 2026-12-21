@@ -16,6 +16,10 @@
     <a class="btn block" href="{{ url_for('member.rewards') }}">Use credits</a>
     <a class="btn ghost block" href="{{ url_for('member.events') }}">Book a tasting night</a>
   </div>
+  {% if m.discount_code %}<div class="card" style="margin-top:12px"><div class="muted" style="font-size:13px;font-weight:700">YOUR WEBSHOP CODE</div>
+    <div class="row"><b style="font-size:22px;letter-spacing:1px">{{ m.discount_code }}</b><a class="btn small" href="https://www.vaux.beer">Shop at vaux.beer</a></div>
+    <div class="muted" style="font-size:14px">{{ setting('discount_pct') }}% off. It only works with {{ m.email }}.</div></div>{% endif %}
+  {% if setting('whatsapp_url') %}<a class="btn ghost block" style="margin-top:12px" href="{{ setting('whatsapp_url') }}">Follow Vaux Social on WhatsApp</a>{% endif %}
   {% for v in open_vouchers %}<div class="card" style="margin-top:12px"><b>Open voucher:</b> {{ v.title }} · <a href="{{ url_for('member.voucher', code=v.code) }}">show it at the bar</a></div>{% endfor %}
   {% for b in bookings %}<div class="card" style="margin-top:12px"><div class="muted" style="font-size:13px;font-weight:700">YOU'RE BOOKED</div><b>{{ b.title }}</b><div class="muted">{{ b.starts_at|nicedate }} · {{ b.venue }}</div></div>{% endfor %}
   {% if offers %}<h2>Member offers</h2>{% for o in offers %}<div class="card"><h3 style="margin:0 0 6px">{{ o.title }}</h3><div class="muted">{{ o.body }}</div>{% if o.ends_on %}<div class="muted" style="font-size:13px;margin-top:6px">Until {{ o.ends_on|nicedate }}</div>{% endif %}</div>{% endfor %}{% endif %}

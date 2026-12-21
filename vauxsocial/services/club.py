@@ -8,6 +8,8 @@ from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 
+from flask import current_app
+
 from ..db import ex, q, setting, setting_int, today
 
 
@@ -35,7 +37,7 @@ def _member_no(member_id):
     return f"VC{member_id:04d}"
 
 
-def join(name, email, plan):
+def join(name, email, plan, news=False):
     """Create a member and take the first payment. In demo mode the payment always succeeds."""
     name, email = (name or "").strip(), (email or "").strip().lower()
     if not name or "@" not in email:
@@ -47,10 +49,44 @@ def join(name, email, plan):
     if q("SELECT 1 FROM members WHERE email=?", (email,), one=True):
         raise ClubError("That email address is already a member. Log in instead.")
     d = today()
-    mid = ex("INSERT INTO members(name, email, plan, joined_on) VALUES (?,?,?,?)", (name, email, plan, d.isoformat()))
+    mid = ex("INSERT INTO members(name, email, plan, joined_on, news_ok) VALUES (?,?,?,?,?)",
+             (name, email, plan, d.isoformat(), 1 if news else 0))
     ex("UPDATE members SET member_no=? WHERE id=?", (_member_no(mid), mid))
     take_payment(mid, d)
+    after_join(mid)
     return mid
+
+
+# ---- things that happen alongside the rules: emails and the webshop code ---------------------
+
+def _m(mid):
+    return q("SELECT * FROM members WHERE id=?", (mid,), one=True)
+
+
+def after_join(mid):
+    from . import mail, shopify
+    m = _m(mid)
+    try:
+        shopify.ensure_code(m)
+    except Exception:  # never stop someone joining because Shopify is down; Admin can retry
+        current_app.logger.exception("Couldn't create webshop code for %s", m["member_no"])
+    m = _m(mid)
+    code_line = f"Your personal webshop code is {m['discount_code']}: {setting('discount_pct')}% off at vaux.beer. It only works with this email address." if m["discount_code"] else ""
+    mail.to_member(m, "welcome", f"Welcome to the {setting('club_name')}",
+                   f"""Welcome to the {setting('club_name')}. Your member number is {m['member_no']} and your first credit is ready to use.
+
+Show your member card at the bar for {setting('discount_pct')}% off every pint, every day.
+{code_line}
+
+Welcome gift: {setting('welcome_gift')}.""")
+
+
+def code_active(mid, active):
+    from . import shopify
+    try:
+        shopify.set_active(_m(mid), active)
+    except Exception:
+        current_app.logger.exception("Couldn't %s webshop code for member %s", "turn on" if active else "turn off", mid)
 
 
 def plan_price_pence(plan):
@@ -65,19 +101,32 @@ def take_payment(member_id, on_date, ok=True, provider_ref=None):
        (member_id, amount, m["plan"], "paid" if ok else "failed", provider_ref))
     if not ok:
         ex("UPDATE members SET status='suspended' WHERE id=?", (member_id,))
+        code_active(member_id, False)
+        from . import mail
+        mail.to_member(_m(member_id), "payment", "Your Vaux Club payment didn't go through",
+                       "Your latest membership payment didn't go through, so your membership is paused for now. "
+                       "Update your card from your account and everything switches back on.")
         return False
     step = relativedelta(years=1) if m["plan"] == "annual" else relativedelta(months=1)
     ex("UPDATE members SET status=CASE WHEN status='suspended' THEN 'active' ELSE status END, next_payment_on=? WHERE id=?",
        ((on_date + step).isoformat(), member_id))
+    if m["status"] == "suspended":
+        code_active(member_id, True)
     if not m["next_credit_on"]:
-        grant_monthly_credit(member_id, on_date)
+        grant_monthly_credit(member_id, on_date, notify=False)
     return True
 
 
-def grant_monthly_credit(member_id, on_date):
+def grant_monthly_credit(member_id, on_date, notify=True):
     n = setting_int("credits_per_month")
     add_credits(member_id, n, "Monthly credit", ref=on_date.isoformat())
     ex("UPDATE members SET next_credit_on=? WHERE id=?", ((on_date + relativedelta(months=1)).isoformat(), member_id))
+    if notify:
+        from . import mail
+        b = balance(member_id)
+        mail.to_member(_m(member_id), "credit", "Your monthly credit has landed",
+                       f"Your monthly credit has landed. You now have {b} credit{'' if b == 1 else 's'}. "
+                       f"{setting('pints_per_credit_note')}, or save them up for a tasting night or a bigger reward.")
 
 
 def run_daily(on_date=None, take_payments=True):
@@ -87,10 +136,7 @@ def run_daily(on_date=None, take_payments=True):
     iso = d.isoformat()
     done = {"payments": 0, "credits": 0, "ended": 0}
     for m in q("SELECT * FROM members WHERE status='cancelling' AND ends_on <= ?", (iso,)):
-        ex("UPDATE members SET status='lapsed' WHERE id=?", (m["id"],))
-        b = balance(m["id"])
-        if b > 0:
-            add_credits(m["id"], -b, "Unused credits lost when membership ended")
+        end_membership(m["id"])
         done["ended"] += 1
     for m in q("SELECT * FROM members WHERE status='active' AND next_payment_on <= ?", (iso,)) if take_payments else []:
         take_payment(m["id"], d)
@@ -101,7 +147,31 @@ def run_daily(on_date=None, take_payments=True):
             continue
         grant_monthly_credit(m["id"], d)
         done["credits"] += 1
+    done["reminders"] = send_reminders(d)
     return done
+
+
+def end_membership(member_id):
+    ex("UPDATE members SET status='lapsed' WHERE id=?", (member_id,))
+    b = balance(member_id)
+    if b > 0:
+        add_credits(member_id, -b, "Unused credits lost when membership ended")
+    code_active(member_id, False)
+
+
+def send_reminders(d):
+    """Email everyone booked on a tasting night tomorrow."""
+    from . import mail
+    tomorrow = (d + timedelta(days=1)).isoformat()
+    n = 0
+    for b in q("""SELECT b.id, b.member_id, e.title, e.starts_at, e.venue FROM bookings b JOIN events e ON e.id=b.event_id
+                  WHERE b.status='booked' AND b.reminded=0 AND substr(e.starts_at,1,10)=?""", (tomorrow,)):
+        mail.to_member(_m(b["member_id"]), "reminder", f"See you tomorrow: {b['title']}",
+                       f"A reminder that you're booked on {b['title']} tomorrow at {b['starts_at'][11:16]}, {b['venue']}. "
+                       "Food is included. Bring ID if you look under 25.")
+        ex("UPDATE bookings SET reminded=1 WHERE id=?", (b["id"],))
+        n += 1
+    return n
 
 
 def cancel(member_id):
@@ -110,6 +180,11 @@ def cancel(member_id):
         return
     ends = m["next_payment_on"] or today().isoformat()
     ex("UPDATE members SET status='cancelling', ends_on=? WHERE id=?", (ends, member_id))
+    from . import mail
+    b = balance(member_id)
+    mail.to_member(_m(member_id), "ending", "Your Vaux Club membership is cancelled",
+                   f"Your membership is cancelled and runs until {ends}. You have {b} credit{'' if b == 1 else 's'}: "
+                   "use them before then, as unused credits are lost when it ends. Changed your mind? Keep your membership from your account.")
 
 
 def undo_cancel(member_id):
@@ -185,6 +260,10 @@ def book(member, event_id):
         raise ClubError(f"You need {e['credit_cost']} credits to book.")
     bid = ex("INSERT INTO bookings(event_id, member_id, credits) VALUES (?,?,?)", (e["id"], member["id"], e["credit_cost"]))
     add_credits(member["id"], -e["credit_cost"], f"Booked: {e['title']}", ref=f"booking:{bid}")
+    from . import mail
+    mail.to_member(member, "booking", f"You're booked: {e['title']}",
+                   f"You're booked on {e['title']}, {e['starts_at'][:10]} at {e['starts_at'][11:16]}, {e['venue']}. "
+                   f"Two hours, seated, food included. You can cancel for your credits back up to {setting('booking_cancel_hours')} hours before.")
     return bid
 
 

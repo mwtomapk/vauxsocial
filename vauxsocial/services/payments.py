@@ -27,7 +27,7 @@ def _day(ts):
     return datetime.fromtimestamp(int(ts), tz=timezone.utc).date()
 
 
-def start_checkout(name, email, plan):
+def start_checkout(name, email, plan, news=False):
     """Send a new member to Stripe's payment page. The member is created when Stripe confirms."""
     cfg = _key()
     name, email = (name or "").strip(), (email or "").strip().lower()
@@ -42,7 +42,7 @@ def start_checkout(name, email, plan):
         mode="subscription",
         line_items=[{"price": price, "quantity": 1}],
         customer_email=email,
-        metadata={"name": name, "plan": plan},
+        metadata={"name": name, "plan": plan, "news": "1" if news else "0"},
         subscription_data={"metadata": {"name": name, "plan": plan}},
         success_url=cfg.BASE_URL + url_for("public.join_done") + "?session_id={CHECKOUT_SESSION_ID}",
         cancel_url=cfg.BASE_URL + url_for("public.join", plan=plan),
@@ -115,11 +115,12 @@ def _checkout_completed(s):
            (s.get("customer"), s.get("subscription"), email))
         return "linked"
     plan = meta.get("plan") if meta.get("plan") in ("monthly", "annual") else "monthly"
-    mid = ex("""INSERT INTO members(name, email, plan, joined_on, stripe_customer_id, stripe_subscription_id)
-                VALUES (?,?,?,?,?,?)""",
+    mid = ex("""INSERT INTO members(name, email, plan, joined_on, stripe_customer_id, stripe_subscription_id, news_ok)
+                VALUES (?,?,?,?,?,?,?)""",
              (meta.get("name") or email.split("@")[0], email, plan, date.today().isoformat(),
-              s.get("customer"), s.get("subscription")))
+              s.get("customer"), s.get("subscription"), 1 if meta.get("news") == "1" else 0))
     ex("UPDATE members SET member_no=? WHERE id=?", (f"VC{mid:04d}", mid))
+    club.after_join(mid)
     return "created"
 
 
@@ -161,10 +162,8 @@ def _subscription_deleted(sub):
     m = _member_by("stripe_subscription_id", sub.get("id"))
     if not m:
         return "unknown member"
-    ex("UPDATE members SET status='lapsed', ends_on=? WHERE id=?", (date.today().isoformat(), m["id"]))
-    b = club.balance(m["id"])
-    if b > 0:
-        club.add_credits(m["id"], -b, "Unused credits lost when membership ended")
+    ex("UPDATE members SET ends_on=? WHERE id=?", (date.today().isoformat(), m["id"]))
+    club.end_membership(m["id"])
     return "ended"
 
 
@@ -177,6 +176,7 @@ def _dispute(dispute):
     if not m:
         return "unknown member"
     ex("UPDATE members SET status='suspended' WHERE id=?", (m["id"],))
+    club.code_active(m["id"], False)
     return "suspended"
 
 

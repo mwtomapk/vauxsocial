@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Unsubscribe · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  <h1>Email preferences</h1>
+  {% if not m %}<p class="muted">That link isn't valid. Log in and change your preferences under Account.</p>
+  {% elif done %}<div class="card">You won't get news and offers emails any more. You'll still get emails about your membership, like credits and bookings.</div>
+  {% else %}<form method="post" class="card stack"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <p>Stop news and offers emails to {{ m.email }}?</p><button class="btn">Unsubscribe</button></form>{% endif %}
+</div>
+{% endblock %}

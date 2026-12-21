@@ -136,3 +136,38 @@ CREATE TABLE IF NOT EXISTS job_runs (
     result TEXT,
     PRIMARY KEY (job, day)
 );
+
+-- Every email the site sends (or would send, in demo mode).
+CREATE TABLE IF NOT EXISTS emails (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id INTEGER REFERENCES members(id),
+    to_email TEXT NOT NULL,
+    kind TEXT NOT NULL,                            -- welcome | credit | booking | reminder | ending | news | login
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'sent',           -- sent | demo | failed
+    message_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- News and offers written in Admin → Messages.
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    subject TEXT NOT NULL,
+    body TEXT NOT NULL,
+    audience TEXT NOT NULL,
+    sent_count INTEGER NOT NULL DEFAULT 0,
+    by_email TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Webshop orders that used a member's personal code.
+CREATE TABLE IF NOT EXISTS shop_orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id INTEGER NOT NULL REFERENCES members(id),
+    order_ref TEXT NOT NULL UNIQUE,
+    order_name TEXT,
+    total_pence INTEGER NOT NULL,
+    saved_pence INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

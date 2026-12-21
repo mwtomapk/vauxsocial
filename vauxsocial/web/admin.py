@@ -163,6 +163,7 @@ SETTING_FIELDS = [
     ("pints_per_credit_note", "How you describe a credit", "text"),
     ("booking_cancel_hours", "Bookings can be cancelled up to (hours before)", "number"),
     ("staff_pin", "Staff PIN for marking vouchers used", "text"),
+    ("whatsapp_url", "WhatsApp Channel link (optional)", "url"),
 ]
 
 
@@ -172,19 +173,100 @@ def settings():
     if request.method == "POST":
         for key, _label, kind in SETTING_FIELDS:
             val = (request.form.get(key) or "").strip()
+            if kind == "url" and val and not val.startswith("https://"):
+                flash("The WhatsApp link must start with https://. Nothing was saved.")
+                return redirect(url_for("admin.settings"))
             if kind == "number" and not val.isdigit():
                 flash(f"{_label} must be a whole number. Nothing was saved.")
                 return redirect(url_for("admin.settings"))
             if key == "staff_pin" and (not val.isdigit() or len(val) < 4):
                 flash("The staff PIN must be at least 4 digits. Nothing was saved.")
                 return redirect(url_for("admin.settings"))
+        old_pct = setting("discount_pct")
         for key, _label, _kind in SETTING_FIELDS:
-            set_setting(key, request.form.get(key).strip())
+            set_setting(key, (request.form.get(key) or "").strip())
+        if setting("discount_pct") != old_pct:
+            _update_codes_in_background()
         set_setting("join_open", "1" if request.form.get("join_open") else "0")
         log("settings updated")
         flash("Settings saved. Price changes apply to new members and future payments.")
         return redirect(url_for("admin.settings"))
     return render_template("admin/settings.html", fields=SETTING_FIELDS)
+
+
+def _update_codes_in_background():
+    import threading
+    from flask import current_app
+    from ..services import shopify
+    app = current_app._get_current_object()
+
+    def run():
+        with app.app_context():
+            try:
+                app.logger.info("Updated %s webshop codes", shopify.update_all_percentages())
+            except Exception:
+                app.logger.exception("Updating webshop codes failed")
+    threading.Thread(target=run, daemon=True).start()
+
+
+# ---- messages ------------------------------------------------------------------------------
+
+AUDIENCES = [("all", "All members who want news and offers"),
+             ("credits", "Members with unused credits (who want news and offers)"),
+             ("lapsed", "Former members (who want news and offers)")]
+
+
+def audience_rows(audience):
+    if audience.startswith("event:"):
+        return q("""SELECT m.* FROM members m JOIN bookings b ON b.member_id=m.id
+                    WHERE b.event_id=? AND b.status='booked'""", (int(audience.split(":")[1]),)), False
+    base = "SELECT m.* FROM members m WHERE m.news_ok=1 AND "
+    if audience == "credits":
+        return q(base + "m.status IN ('active','cancelling') AND (SELECT COALESCE(SUM(delta),0) FROM credit_ledger c WHERE c.member_id=m.id) > 0"), True
+    if audience == "lapsed":
+        return q(base + "m.status='lapsed'"), True
+    return q(base + "m.status IN ('active','cancelling')"), True
+
+
+@bp.route("/messages", methods=["GET", "POST"])
+@admin_required
+def messages():
+    from ..services import mail
+    events = club.upcoming_events()
+    if request.method == "POST":
+        subject, body = (request.form.get("subject") or "").strip(), (request.form.get("body") or "").strip()
+        audience = request.form.get("audience") or "all"
+        rows, is_news = audience_rows(audience)
+        if not subject or not body:
+            flash("A message needs a subject and some text.")
+        elif request.form.get("confirm") != "yes":
+            flash(f"Tick the box to confirm sending to {len(rows)} member{'' if len(rows) == 1 else 's'}.")
+        else:
+            mid = ex("INSERT INTO messages(subject, body, audience, by_email) VALUES (?,?,?,?)",
+                     (subject, body, audience, current_email()))
+            sent = sum(1 for m in rows if mail.to_member(m, "news" if is_news else "event", subject, body,
+                                                         news=is_news, message_id=mid) != "skipped")
+            ex("UPDATE messages SET sent_count=? WHERE id=?", (sent, mid))
+            log("message sent", f"{subject} → {sent}")
+            flash(f"Sent to {sent} member{'' if sent == 1 else 's'}." + (" (Demo mode: stored here, not emailed.)" if current_app_demo() else ""))
+            return redirect(url_for("admin.messages"))
+    counts = {k: len(audience_rows(k)[0]) for k, _ in AUDIENCES}
+    for e in events:
+        counts[f"event:{e['id']}"] = e["booked"]
+    return render_template("admin/messages.html", audiences=AUDIENCES, events=events, counts=counts,
+                           history=q("SELECT * FROM messages ORDER BY id DESC LIMIT 50"),
+                           recent=q("SELECT * FROM emails ORDER BY id DESC LIMIT 30"))
+
+
+def current_app_demo():
+    from flask import current_app
+    return current_app.config["VS"].demo_mail
+
+
+@bp.route("/emails/<int:eid>")
+@admin_required
+def email_view(eid):
+    return render_template("admin/email.html", e=q("SELECT * FROM emails WHERE id=?", (eid,), one=True))
 
 
 # ---- members ---------------------------------------------------------------------------
@@ -216,6 +298,13 @@ def member(mid):
                 club.add_credits(mid, delta, f"Adjusted by staff: {reason}", by_email=current_email())
                 log("credits adjusted", f"{m['member_no']} {delta:+d} {reason}")
                 flash("Credits adjusted.")
+        elif action == "code":
+            from ..services import shopify
+            try:
+                shopify.ensure_code(m)
+                flash("Webshop code checked and switched on.")
+            except shopify.ShopifyError as e:
+                flash(f"Shopify said: {e}")
         elif action == "welcome":
             ex("UPDATE members SET welcome_given=1 WHERE id=?", (mid,))
             log("welcome gift given", m["member_no"])
@@ -223,7 +312,8 @@ def member(mid):
         return redirect(url_for("admin.member", mid=mid))
     ledger = q("SELECT * FROM credit_ledger WHERE member_id=? ORDER BY id DESC LIMIT 100", (mid,))
     pays = q("SELECT * FROM payments WHERE member_id=? ORDER BY id DESC LIMIT 50", (mid,))
-    return render_template("admin/member.html", m=m, balance=club.balance(mid), ledger=ledger, pays=pays)
+    orders = q("SELECT * FROM shop_orders WHERE member_id=? ORDER BY id DESC LIMIT 50", (mid,))
+    return render_template("admin/member.html", m=m, balance=club.balance(mid), ledger=ledger, pays=pays, orders=orders)
 
 
 @bp.route("/redemptions")

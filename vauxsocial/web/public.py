@@ -36,12 +36,13 @@ def join():
             flash("Please tick to agree to the membership terms.")
         elif not current_app.config["VS"].demo_payments:
             try:
-                return redirect(payments.start_checkout(request.form.get("name"), request.form.get("email"), plan), 303)
+                return redirect(payments.start_checkout(request.form.get("name"), request.form.get("email"), plan,
+                                                        news=bool(request.form.get("news"))), 303)
             except club.ClubError as e:
                 flash(str(e))
         else:
             try:
-                mid = club.join(request.form.get("name"), request.form.get("email"), plan)
+                mid = club.join(request.form.get("name"), request.form.get("email"), plan, news=bool(request.form.get("news")))
             except club.ClubError as e:
                 flash(str(e))
             else:
@@ -61,6 +62,16 @@ def join_done():
         flash("Welcome to the Vaux Club! Your first credit is ready to use.")
         return redirect(url_for("member.home"))
     return render_template("public/join_done.html", paid=bool(email))
+
+
+@bp.route("/unsubscribe/<token>", methods=["GET", "POST"])
+def unsubscribe(token):
+    m = q("SELECT * FROM members WHERE unsub_token=?", (token,), one=True)
+    if m and request.method == "POST":
+        from ..db import ex
+        ex("UPDATE members SET news_ok=0 WHERE id=?", (m["id"],))
+        return render_template("public/unsubscribe.html", m=m, done=True)
+    return render_template("public/unsubscribe.html", m=m, done=False)
 
 
 @bp.route("/terms")

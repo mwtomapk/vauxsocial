@@ -3,6 +3,6 @@
 <h1>Club settings</h1>
 <p class="muted">The rules behind the club. Prices are in pence (1000 = £10). A price change applies to new members and future payments.</p>
 <form method="post" class="stack card"><input type="hidden" name="csrf" value="{{ csrf }}">
-{% for key, label, kind in fields %}<div><label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" type="{{ 'text' if kind=='text' else 'number' }}" value="{{ setting(key) }}"></div>{% endfor %}
+{% for key, label, kind in fields %}<div><label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" type="{{ {'text':'text','number':'number','url':'url'}[kind] }}" value="{{ setting(key) }}"></div>{% endfor %}
 <label class="check"><input type="checkbox" name="join_open" value="1" {% if setting('join_open')=='1' %}checked{% endif %}> New members can join</label>
 <button class="btn">Save settings</button></form></div>{% endblock %}

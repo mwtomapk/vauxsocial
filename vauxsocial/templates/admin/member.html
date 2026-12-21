@@ -7,6 +7,11 @@
 <div class="card"><div class="muted">Welcome gift</div><b>{{ 'Given' if m.welcome_given else 'Not yet' }}</b>
 {% if not m.welcome_given %}<form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="welcome"><button class="btn small">Mark as given</button></form>{% endif %}</div>
 </div>
+<div class="card" style="margin-top:12px"><div class="muted">Webshop code</div><b style="font-size:20px">{{ m.discount_code or 'None yet' }}</b>
+<span class="muted">{{ 'linked to Shopify' if m.shopify_discount_id else 'not in Shopify yet' }} · news emails {{ 'on' if m.news_ok else 'off' }}</span>
+<form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="code"><button class="btn small ghost">Create or switch on code</button></form></div>
+<h2>Webshop orders</h2>
+<div class="tablebox"><table><tbody>{% for o in orders %}<tr><td>{{ o.order_name or o.order_ref }}</td><td>{{ o.created_at|nicedate }}</td><td>{{ o.total_pence|money }}</td><td class="pos">saved {{ o.saved_pence|money }}</td></tr>{% else %}<tr><td class="muted">None yet.</td></tr>{% endfor %}</tbody></table></div>
 <h2>Adjust credits</h2>
 <form method="post" class="card row" style="justify-content:flex-start"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="adjust">
 <div><label for="delta">Credits (+ or −)</label><input id="delta" name="delta" type="number" style="max-width:120px"></div>

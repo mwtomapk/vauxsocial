@@ -37,6 +37,19 @@ With `STRIPE_SECRET_KEY` set, joining goes to Stripe's payment page and members 
 | `customer.subscription.deleted` | Membership ended, unused credits removed |
 | `charge.dispute.created` | Member paused |
 
+## Emails and WhatsApp
+
+- **Service emails** go to every member automatically: welcome (with their webshop code), monthly credit, booking confirmation, a reminder the day before a tasting night, failed payment, and cancellation.
+- **News and offers** are written in Admin → Messages and only go to members who ticked to receive them, with an unsubscribe link. Members can switch them on or off under Account. You can also message everyone booked on a tasting night.
+- Every email is stored, so Admin → Messages shows what went to whom. Without `RESEND_API_KEY` nothing is sent (demo mode).
+- **WhatsApp:** create a WhatsApp Channel for Vaux Social and paste its link in Admin → Club settings. A "Follow on WhatsApp" button then shows to members and in every email footer.
+
+## Personal webshop codes (Shopify)
+
+Each member gets a code like `CLUB-VC0427` for the member discount at vaux.beer. It's limited to their own Shopify customer (matched by email), turned off when their membership ends or a payment fails, and on again when they're back. Changing the discount % in Settings updates every code. Orders that use a code arrive by webhook and show in the member's activity with the amount saved.
+
+Shopify set-up: in Shopify's Dev Dashboard create an app for the store with the scopes `read_customers, write_customers, read_discounts, write_discounts, read_orders`, install it, and set `SHOPIFY_STORE`, `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` (the same way as the sales tool). Then in Shopify admin → Settings → Notifications → Webhooks, add an "Order creation" webhook (JSON) to `https://vauxsocial.co.uk/shopify/orders` and put its signing secret in `SHOPIFY_WEBHOOK_SECRET`.
+
 ## Going live
 
 1. **GitHub:** push this code to a private repo (`vauxsocial`).
