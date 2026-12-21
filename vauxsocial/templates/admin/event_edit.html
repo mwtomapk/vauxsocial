@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Edit tasting night · Admin{% endblock %}
+{% block body %}<div class="wrap narrow">{% include "admin/_nav.html" %}
+<h1>{{ 'Edit tasting night' if row else 'New tasting night' }}</h1>
+<form method="post" class="stack card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label for="title">Title</label><input id="title" name="title" type="text" value="{{ row.title if row else '' }}" required></div>
+<div><label for="description">Description</label><textarea id="description" name="description">{{ row.description if row else "Two hours, seated. Food included, bottomless Vaux beer, a tasting flight and the brewer's talk." }}</textarea></div>
+<div class="grid"><div><label for="date">Date</label><input id="date" name="date" type="date" value="{{ row.starts_at[:10] if row else '' }}" required></div>
+<div><label for="time">Start time</label><input id="time" name="time" type="time" value="{{ row.starts_at[11:16] if row else '19:00' }}"></div></div>
+<div><label for="venue">Venue</label><input id="venue" name="venue" type="text" value="{{ row.venue if row else 'Vaux Social' }}"></div>
+<div class="grid"><div><label for="seats">Seats</label><input id="seats" name="seats" type="number" min="1" value="{{ row.seats if row else 40 }}"></div>
+<div><label for="credit_cost">Member cost (credits)</label><input id="credit_cost" name="credit_cost" type="number" min="0" value="{{ row.credit_cost if row else 3 }}"></div>
+<div><label for="public_price">Public ticket price (£)</label><input id="public_price" name="public_price" type="number" step="0.5" min="0" value="{{ (row.public_price_pence / 100) if row and row.public_price_pence else '37.50' }}"></div></div>
+<label class="check"><input type="checkbox" name="active" value="1" {% if not row or row.active %}checked{% endif %}> Open for booking</label>
+<button class="btn">Save tasting night</button></form>
+{% if row %}<h2>Guest list ({{ guests|length }})</h2>
+<div class="tablebox"><table><thead><tr><th>Name</th><th>Member</th><th>Booked</th></tr></thead><tbody>
+{% for g in guests %}<tr><td>{{ g.name }}</td><td>{{ g.member_no }}</td><td>{{ g.created_at|nicedate }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No bookings yet.</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+</div>{% endblock %}

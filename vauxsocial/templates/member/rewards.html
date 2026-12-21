@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Use credits · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <h1>Use credits</h1>
+  <p class="muted">You have {{ balance }} credit{{ '' if balance == 1 else 's' }}. Redeem when you're at the bar and show the voucher to staff.</p>
+  {% for r in rewards %}
+  <div class="card row">
+    <div><b style="font-size:17px">{{ r.title }}</b><div class="muted" style="font-size:14px">{{ r.description }}</div></div>
+    {% if balance >= r.credit_cost %}
+    <form method="post" action="{{ url_for('member.redeem', reward_id=r.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">{{ r.credit_cost }} credit{{ '' if r.credit_cost == 1 else 's' }}</button></form>
+    {% else %}<span class="muted" style="font-size:14px">Needs {{ r.credit_cost }} credits</span>{% endif %}
+  </div>
+  {% else %}<p class="muted">No rewards available right now.</p>{% endfor %}
+  <div class="card row"><div><b style="font-size:17px">Tasting night</b><div class="muted" style="font-size:14px">Book a seat from the tasting nights page</div></div><a class="btn small ghost" href="{{ url_for('member.events') }}">See dates</a></div>
+</div>
+{% endblock %}

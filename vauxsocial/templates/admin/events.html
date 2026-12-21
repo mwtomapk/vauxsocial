@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Tasting nights · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<div class="row"><h1>Tasting nights</h1><a class="btn" href="{{ url_for('admin.event_edit') }}">Add a night</a></div>
+<div class="tablebox"><table><thead><tr><th>Night</th><th>When</th><th>Venue</th><th>Booked</th><th>Credits</th><th>Status</th><th></th></tr></thead><tbody>
+{% for e in rows %}<tr><td><b>{{ e.title }}</b></td><td>{{ e.starts_at|nicedate }}</td><td>{{ e.venue }}</td><td>{{ e.booked }} / {{ e.seats }}</td><td>{{ e.credit_cost }}</td>
+<td><span class="tag {{ 'on' if e.active else 'off' }}">{{ 'Open' if e.active else 'Hidden' }}</span></td><td><a class="btn small ghost" href="{{ url_for('admin.event_edit', eid=e.id) }}">Edit / guest list</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">No tasting nights yet.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

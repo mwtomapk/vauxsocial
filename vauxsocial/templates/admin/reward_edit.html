@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Edit reward · Admin{% endblock %}
+{% block body %}<div class="wrap narrow">{% include "admin/_nav.html" %}
+<h1>{{ 'Edit reward' if row else 'New reward' }}</h1>
+<form method="post" class="stack card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label for="title">Title</label><input id="title" name="title" type="text" value="{{ row.title if row else '' }}" required></div>
+<div><label for="description">Description members see</label><input id="description" name="description" type="text" value="{{ row.description if row else '' }}"></div>
+<div class="grid"><div><label for="credit_cost">Cost in credits</label><input id="credit_cost" name="credit_cost" type="number" min="1" value="{{ row.credit_cost if row else 1 }}"></div>
+<div><label for="quantity">Quantity given</label><input id="quantity" name="quantity" type="number" min="1" value="{{ row.quantity if row else 2 }}"></div>
+<div><label for="unit_label">Unit shown on voucher</label><input id="unit_label" name="unit_label" type="text" value="{{ row.unit_label if row else 'PINT TOKENS' }}"></div></div>
+<div><label for="staff_note">Instruction for staff on the voucher</label><input id="staff_note" name="staff_note" type="text" value="{{ row.staff_note if row else 'Check the clock is live, enter the PIN and hand over the tokens.' }}"></div>
+<div class="grid"><div><label for="starts_on">Available from (optional)</label><input id="starts_on" name="starts_on" type="date" value="{{ row.starts_on or '' if row else '' }}"></div>
+<div><label for="ends_on">Available until (optional)</label><input id="ends_on" name="ends_on" type="date" value="{{ row.ends_on or '' if row else '' }}"></div>
+<div><label for="sort">Order (lower shows first)</label><input id="sort" name="sort" type="number" value="{{ row.sort if row else 50 }}"></div></div>
+<label class="check"><input type="checkbox" name="active" value="1" {% if not row or row.active %}checked{% endif %}> Live (members can redeem it)</label>
+<button class="btn">Save reward</button></form></div>{% endblock %}

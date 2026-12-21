@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Activity · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <h1>Activity</h1>
+  <h2>Credits</h2>
+  <table><tbody>{% for r in rows %}<tr><td>{{ r.reason }}<br><span class="muted" style="font-size:13px">{{ r.created_at|nicedate }}</span></td><td style="text-align:right" class="{{ 'pos' if r.delta > 0 else 'neg' }}"><b>{{ '%+d'|format(r.delta) }}</b></td></tr>{% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}</tbody></table>
+  <h2>Payments</h2>
+  <table><tbody>{% for p in pays %}<tr><td>{{ p.plan|capitalize }} payment<br><span class="muted" style="font-size:13px">{{ p.created_at|nicedate }}</span></td><td style="text-align:right">{{ p.amount_pence|money }} · {{ p.status }}</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

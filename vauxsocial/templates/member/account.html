@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Account · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <h1>Account</h1>
+  <div class="card">
+    <div class="row"><span class="muted">Plan</span><span>{{ 'Yearly' if m.plan=='annual' else 'Monthly' }} · {{ price|money }}</span></div>
+    <div class="row"><span class="muted">Member since</span><span>{{ m.joined_on|nicedate }}</span></div>
+    <div class="row"><span class="muted">Status</span><span>{{ m.status|capitalize }}</span></div>
+    <div class="row"><span class="muted">Next payment</span><span>{{ m.next_payment_on|nicedate if m.status=='active' else 'None' }}</span></div>
+    <div class="row"><span class="muted">Email</span><span>{{ m.email }}</span></div>
+  </div>
+  <p class="muted">Updating your card and switching plan will open the payment provider's secure page once live payments are connected.</p>
+  {% if m.status == 'cancelling' %}
+    <div class="card">Cancelled. Your membership and credits last until {{ m.ends_on|nicedate }}.
+      <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="undo"><button class="btn small">Keep my membership</button></form></div>
+  {% elif m.status in ('active','suspended') %}
+    <a class="btn ghost" href="{{ url_for('member.confirm_cancel') }}">Cancel membership</a>
+  {% endif %}
+</div>
+{% endblock %}

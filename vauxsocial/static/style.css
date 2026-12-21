@@ -1,0 +1,59 @@
+:root{--navy:#252832;--navy2:#30333F;--line:#3A3D4A;--red:#C3332F;--red2:#A92A26;--muted:#B4B8C4;--pink:#F3B1AD;--ok:#9FD796}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:#fff;font:16px/1.5 Montserrat,system-ui,sans-serif}
+a{color:#fff}a:hover{color:var(--pink)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.narrow{max-width:560px}
+header.top{background:#fff;color:var(--navy)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy)}
+.logo b{background:var(--red);color:#fff;font-weight:800;letter-spacing:3px;padding:8px 16px;font-size:20px}
+.logo span{font-weight:700;letter-spacing:4px;font-size:12px}
+nav.main{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+nav.main a{color:var(--navy);text-decoration:none;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+nav.main a:hover{color:var(--red)}
+.bar{background:#1B1B1B;color:#fff;text-align:center;font-size:13px;letter-spacing:1.5px;padding:8px}
+h1,h2,h3{text-transform:uppercase;letter-spacing:.5px;line-height:1.15}
+h1{font-size:clamp(28px,5vw,44px);margin:32px 0 12px}
+h2{font-size:22px;margin:28px 0 12px}
+.muted{color:var(--muted)}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:13px 22px;font:600 15px Montserrat,sans-serif;letter-spacing:1px;text-decoration:none;cursor:pointer;min-height:46px}
+.btn:hover{background:var(--red2);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #fff}
+.btn.white{background:#fff;color:var(--navy)}
+.btn.small{padding:8px 14px;min-height:38px;font-size:13px}
+.btn.block{display:block;width:100%;text-align:center}
+.card{background:var(--navy2);padding:18px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.hero{background:#1F2129;padding:48px 0}
+.big{font-size:56px;font-weight:800;line-height:1}
+.redbox{background:var(--red);padding:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.flash{background:#2E4A2B;color:#DFF3DA;padding:12px 16px;margin:16px 0}
+.flash.err{background:#5A2624;color:#FFDCDA}
+form.stack{display:flex;flex-direction:column;gap:12px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],input[type=password],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);background:#1F2129;color:#fff;font:15px Montserrat,sans-serif}
+textarea{min-height:90px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{width:20px;height:20px;margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+.tablebox{overflow-x:auto}
+.tag{display:inline-block;padding:2px 8px;font-size:12px;font-weight:700;background:var(--line)}
+.tag.on{background:#2E4A2B;color:#DFF3DA}.tag.off{background:#5A2624;color:#FFDCDA}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0 8px}
+.subnav a{padding:10px 14px;background:var(--navy2);text-decoration:none;font-weight:600;font-size:14px}
+.subnav a.on{background:var(--red)}
+.pos{color:var(--ok)}.neg{color:var(--pink)}
+footer{margin-top:60px;padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.voucher{text-align:center;padding:24px 0}
+.ring{width:230px;height:230px;border-radius:50%;background:var(--red);margin:16px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pulse 1.6s ease-in-out infinite}
+.ring.used{background:#5A5E6B;animation:none}
+.ring b{font-size:72px;line-height:1}
+.clock{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(195,51,47,.7)}70%{box-shadow:0 0 0 20px rgba(195,51,47,0)}100%{box-shadow:0 0 0 0 rgba(195,51,47,0)}}
+@media (prefers-reduced-motion: reduce){.ring{animation:none}}
+.demo{background:#F9DCA4;color:#252832;padding:8px 14px;font-size:13px;text-align:center}
+.qr svg{width:220px;height:220px;display:block;margin:0 auto}

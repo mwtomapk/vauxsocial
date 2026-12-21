@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  <h1>Log in</h1>
+  <p class="muted">No password needed. We'll email you a link that logs you straight in.</p>
+  <form method="post" class="stack card">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+    <button class="btn block">Email me a login link</button>
+  </form>
+  {% if demo_link %}<div class="card"><b>Demo mode:</b> no email is sent yet, so here's the link: <a href="{{ demo_link }}">log in</a></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+"""Settings from the environment. Every integration falls back to demo mode when its keys are missing."""
+import os
+import secrets
+
+# Defaults for the rules admins can change on the Settings page.
+DEFAULT_SETTINGS = {
+    "club_name": "Vaux Club",
+    "monthly_price_pence": "1000",
+    "annual_price_pence": "10000",
+    "credits_per_month": "1",
+    "discount_pct": "10",
+    "welcome_gift": "A Vaux glass and a free pint on your first visit",
+    "pints_per_credit_note": "A credit is 2 pints",
+    "staff_pin": "1234",
+    "booking_cancel_hours": "48",
+    "join_open": "1",
+}
+
+
+def _list(name):
+    return [x.strip().lower() for x in os.environ.get(name, "").split(",") if x.strip()]
+
+
+class Config:
+    def __init__(self, **overrides):
+        env = os.environ
+        self.SECRET_KEY = env.get("SECRET_KEY") or secrets.token_hex(32)
+        self.DATABASE_PATH = env.get("DATABASE_PATH", os.path.join(os.getcwd(), "instance", "vauxsocial.sqlite3"))
+        self.BASE_URL = env.get("BASE_URL", "http://127.0.0.1:5000").rstrip("/")
+        self.ADMIN_EMAILS = _list("ADMIN_EMAILS")
+        self.DEV_LOGIN_AS = (env.get("DEV_LOGIN_AS") or "").strip().lower()
+        self.STRIPE_SECRET_KEY = env.get("STRIPE_SECRET_KEY", "")
+        self.RESEND_API_KEY = env.get("RESEND_API_KEY", "")
+        self.MAIL_FROM = env.get("MAIL_FROM", "Vaux Social <club@vauxsocial.co.uk>")
+        for k, v in overrides.items():
+            setattr(self, k, v)
+
+    @property
+    def demo_payments(self):
+        return not self.STRIPE_SECRET_KEY
+
+    @property
+    def demo_mail(self):
+        return not self.RESEND_API_KEY

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My card · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <h1>My card</h1>
+  <div class="card" style="border:2px solid #C3332F">
+    <div class="row"><span style="background:#C3332F;font-weight:800;letter-spacing:3px;padding:6px 12px">{{ setting('club_name')|upper }}</span><span class="tag {{ 'on' if m.status=='active' else 'off' }}">{{ m.status|upper }}</span></div>
+    <div class="qr" style="background:#fff;padding:14px;margin:18px auto;width:max-content" role="img" aria-label="Member QR code {{ m.member_no }}">{{ qr_svg|safe }}</div>
+    <div class="row"><div><div class="muted" style="font-size:12px">Member</div><b>{{ m.name }}</b></div><div style="text-align:right"><div class="muted" style="font-size:12px">Number</div><b>{{ m.member_no }}</b></div></div>
+    <p class="muted" style="font-size:14px">Show this at the bar for {{ setting('discount_pct') }}% off.</p>
+  </div>
+  <p class="muted">Apple and Google Wallet cards are coming in the next stage.</p>
+</div>
+{% endblock %}

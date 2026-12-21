@@ -1,0 +1,31 @@
+# Render Blueprint: in Render choose New → Blueprint and pick this repo.
+services:
+  - type: web
+    name: vaux-social
+    runtime: python
+    plan: starter
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn 'vauxsocial:create_app()' --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /data/vauxsocial.sqlite3
+      - key: BASE_URL
+        value: https://vauxsocial.co.uk
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        value: Vaux Social <club@vauxsocial.co.uk>
+      - key: STRIPE_SECRET_KEY
+        sync: false

@@ -1,0 +1,5 @@
+Flask>=3.0
+requests>=2.31
+python-dateutil>=2.9
+gunicorn>=22
+segno>=1.6

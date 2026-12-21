@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero"><div class="wrap">
+  <h1>Craft beer. Brewed on the banks of the Wear.</h1>
+  <p class="muted" style="max-width:620px">Vaux Social is the bar of Vaux Brewery, a few minutes' walk from the Stadium of Light. Open every home game and for events, with Vaux on tap.</p>
+  <p><a class="btn" href="{{ url_for('public.club_page') }}">Join the {{ setting('club_name') }}</a></p>
+</div></section>
+<div class="wrap">
+  {% for o in offers %}<div class="card" style="border-left:0;margin-top:20px"><h3 style="margin:0 0 6px">{{ o.title }}</h3><div class="muted">{{ o.body }}</div></div>{% endfor %}
+  <h2>Tasting nights</h2>
+  {% if events %}<div class="grid">{% for e in events %}
+    <div class="card"><h3 style="margin:0 0 4px">{{ e.title }}</h3><div class="muted">{{ e.starts_at|nicedate }} · {{ e.venue }}</div>
+    <p style="margin:10px 0 0">{{ e.seats - e.booked }} seats left{% if e.public_price_pence %} · {{ e.public_price_pence|money }}, or {{ e.credit_cost }} credits for members{% endif %}</p></div>
+  {% endfor %}</div>{% else %}<p class="muted">New dates coming soon.</p>{% endif %}
+</div>
+{% endblock %}

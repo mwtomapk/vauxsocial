@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My club · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <p class="muted" style="margin:16px 0 0">{{ setting('club_name') }} · {{ m.member_no }}</p>
+  <h1 style="margin-top:4px">Hi {{ m.name.split(' ')[0] }}</h1>
+  {% if m.status == 'suspended' %}<div class="flash err">Your last payment didn't go through, so your membership is paused. Update your card in Account.</div>{% endif %}
+  {% if m.status == 'cancelling' %}<div class="flash err">Your membership ends on {{ m.ends_on|nicedate }}. Use your credits before then.</div>{% endif %}
+  <div class="redbox">
+    <div style="font-weight:600">Your credits</div>
+    <div class="row" style="justify-content:flex-start;align-items:baseline"><span class="big">{{ balance }}</span><span>{{ setting('pints_per_credit_note') }}</span></div>
+    {% if m.next_credit_on %}<div style="font-size:14px;margin-top:8px">Next credit on {{ m.next_credit_on|nicedate }}</div>{% endif %}
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <a class="btn block" href="{{ url_for('member.rewards') }}">Use credits</a>
+    <a class="btn ghost block" href="{{ url_for('member.events') }}">Book a tasting night</a>
+  </div>
+  {% for v in open_vouchers %}<div class="card" style="margin-top:12px"><b>Open voucher:</b> {{ v.title }} · <a href="{{ url_for('member.voucher', code=v.code) }}">show it at the bar</a></div>{% endfor %}
+  {% for b in bookings %}<div class="card" style="margin-top:12px"><div class="muted" style="font-size:13px;font-weight:700">YOU'RE BOOKED</div><b>{{ b.title }}</b><div class="muted">{{ b.starts_at|nicedate }} · {{ b.venue }}</div></div>{% endfor %}
+  {% if offers %}<h2>Member offers</h2>{% for o in offers %}<div class="card"><h3 style="margin:0 0 6px">{{ o.title }}</h3><div class="muted">{{ o.body }}</div>{% if o.ends_on %}<div class="muted" style="font-size:13px;margin-top:6px">Until {{ o.ends_on|nicedate }}</div>{% endif %}</div>{% endfor %}{% endif %}
+  {% if not m.welcome_given %}<div class="card"><b>Welcome gift waiting:</b> {{ setting('welcome_gift') }}. Show your card at the bar.</div>{% endif %}
+</div>
+{% endblock %}

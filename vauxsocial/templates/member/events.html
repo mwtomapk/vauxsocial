@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tasting nights · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% include "member/_nav.html" %}
+  <h1>Tasting nights</h1>
+  <p class="muted">Two hours, seated. Food included, bottomless Vaux beer, a tasting flight and the brewer's talk. You have {{ balance }} credit{{ '' if balance == 1 else 's' }}.</p>
+  {% for e in events %}
+  <div class="card">
+    <div class="row"><div><b style="font-size:17px">{{ e.title }}</b><div class="muted" style="font-size:14px">{{ e.starts_at|nicedate }} · {{ e.venue }}</div></div><span class="neg" style="font-size:14px">{{ e.seats - e.booked }} seats left</span></div>
+    {% if e.description %}<p class="muted" style="font-size:14px">{{ e.description }}</p>{% endif %}
+    {% if e.id in mine %}
+      <div class="row"><b class="pos">Booked. See you there.</b>
+      <form method="post" action="{{ url_for('member.cancel_booking', booking_id=mine[e.id].id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn ghost small">Cancel booking</button></form></div>
+    {% elif e.booked >= e.seats %}<div class="muted">Fully booked.</div>
+    {% elif balance >= e.credit_cost %}
+      <form method="post" action="{{ url_for('member.book', event_id=e.id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn block">Book a seat · {{ e.credit_cost }} credits</button></form>
+    {% else %}<div class="muted">You need {{ e.credit_cost }} credits to book.</div>{% endif %}
+  </div>
+  {% else %}<p class="muted">New dates coming soon.</p>{% endfor %}
+</div>
+{% endblock %}

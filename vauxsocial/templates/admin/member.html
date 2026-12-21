@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ m.name }} · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>{{ m.name }}</h1>
+<p class="muted">{{ m.member_no }} · {{ m.email }} · {{ m.plan|capitalize }} · {{ m.status|capitalize }} · joined {{ m.joined_on|nicedate }}</p>
+<div class="grid">
+<div class="card"><div class="muted">Credits</div><div class="big">{{ balance }}</div></div>
+<div class="card"><div class="muted">Welcome gift</div><b>{{ 'Given' if m.welcome_given else 'Not yet' }}</b>
+{% if not m.welcome_given %}<form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="welcome"><button class="btn small">Mark as given</button></form>{% endif %}</div>
+</div>
+<h2>Adjust credits</h2>
+<form method="post" class="card row" style="justify-content:flex-start"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="adjust">
+<div><label for="delta">Credits (+ or −)</label><input id="delta" name="delta" type="number" style="max-width:120px"></div>
+<div style="flex:1;min-width:200px"><label for="reason">Reason</label><input id="reason" name="reason" type="text"></div>
+<button class="btn small" style="align-self:flex-end">Save</button></form>
+<h2>Credit history</h2>
+<div class="tablebox"><table><tbody>{% for r in ledger %}<tr><td>{{ r.reason }}{% if r.by_email %} <span class="muted">({{ r.by_email }})</span>{% endif %}</td><td>{{ r.created_at|nicedate }}</td><td class="{{ 'pos' if r.delta>0 else 'neg' }}"><b>{{ '%+d'|format(r.delta) }}</b></td></tr>{% endfor %}</tbody></table></div>
+<h2>Payments</h2>
+<div class="tablebox"><table><tbody>{% for p in pays %}<tr><td>{{ p.created_at|nicedate }}</td><td>{{ p.amount_pence|money }}</td><td>{{ p.status }}</td></tr>{% endfor %}</tbody></table></div>
+</div>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Edit offer · Admin{% endblock %}
+{% block body %}<div class="wrap narrow">{% include "admin/_nav.html" %}
+<h1>{{ 'Edit offer' if row else 'New offer' }}</h1>
+<form method="post" class="stack card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label for="title">Title</label><input id="title" name="title" type="text" value="{{ row.title if row else '' }}" required></div>
+<div><label for="body">Details</label><textarea id="body" name="body">{{ row.body if row else '' }}</textarea></div>
+<div><label for="audience">Shown to</label><select id="audience" name="audience">
+{% for k, l in [('members','Members only'),('public','Public site only'),('both','Members and public site')] %}<option value="{{ k }}" {% if row and row.audience==k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="grid"><div><label for="starts_on">From (optional)</label><input id="starts_on" name="starts_on" type="date" value="{{ row.starts_on or '' if row else '' }}"></div>
+<div><label for="ends_on">Until (optional)</label><input id="ends_on" name="ends_on" type="date" value="{{ row.ends_on or '' if row else '' }}"></div>
+<div><label for="sort">Order</label><input id="sort" name="sort" type="number" value="{{ row.sort if row else 50 }}"></div></div>
+<label class="check"><input type="checkbox" name="active" value="1" {% if not row or row.active %}checked{% endif %}> Live</label>
+<button class="btn">Save offer</button></form></div>{% endblock %}

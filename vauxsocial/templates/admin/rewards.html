@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Rewards · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<div class="row"><h1>Rewards</h1><a class="btn" href="{{ url_for('admin.reward_edit') }}">Add a reward</a></div>
+<p class="muted">What members can spend credits on. Changes show to members straight away. Turn a reward off rather than deleting it, so past vouchers still make sense.</p>
+<div class="tablebox"><table><thead><tr><th>Reward</th><th>Credits</th><th>Gives</th><th>Dates</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.title }}</b><br><span class="muted">{{ r.description }}</span></td><td>{{ r.credit_cost }}</td><td>{{ r.quantity }} {{ r.unit_label|lower }}</td>
+<td>{{ (r.starts_on|nicedate) or 'Now' }} → {{ (r.ends_on|nicedate) or 'No end' }}</td><td><span class="tag {{ 'on' if r.active else 'off' }}">{{ 'Live' if r.active else 'Off' }}</span></td>
+<td><a class="btn small ghost" href="{{ url_for('admin.reward_edit', rid=r.id) }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

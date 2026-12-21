@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Admin · Vaux Social{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>Overview</h1>
+{% if pin_default %}<div class="flash err">The staff PIN is still the default 1234. <a href="{{ url_for('admin.settings') }}">Change it in Settings</a> before going live.</div>{% endif %}
+<div class="grid">
+  <div class="card"><div class="muted">Active members</div><div class="big">{{ stats.active }}</div></div>
+  <div class="card"><div class="muted">Monthly income (fees)</div><div class="big">{{ stats.monthly_income|int|money }}</div></div>
+  <div class="card"><div class="muted">Credits held by members</div><div class="big">{{ stats.credits_out }}</div></div>
+  <div class="card"><div class="muted">Vouchers used, last 30 days</div><div class="big">{{ stats.vouchers_30 }}</div></div>
+</div>
+<p class="muted">{{ stats.cancelling }} cancelling · {{ stats.suspended }} paused for a failed payment</p>
+<h2>Coming up</h2>
+<div class="tablebox"><table><thead><tr><th>Tasting night</th><th>When</th><th>Booked</th></tr></thead><tbody>
+{% for e in events %}<tr><td><a href="{{ url_for('admin.event_edit', eid=e.id) }}">{{ e.title }}</a></td><td>{{ e.starts_at|nicedate }}</td><td>{{ e.booked }} / {{ e.seats }}</td></tr>{% else %}<tr><td colspan="3" class="muted">None scheduled. <a href="{{ url_for('admin.event_edit') }}">Add one</a>.</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Latest vouchers</h2>
+<div class="tablebox"><table><thead><tr><th>Member</th><th>Reward</th><th>Status</th><th>When</th></tr></thead><tbody>
+{% for v in recent %}<tr><td>{{ v.name }}</td><td>{{ v.title }}</td><td>{{ v.status }}</td><td>{{ v.created_at|nicedate }}</td></tr>{% else %}<tr><td colspan="4" class="muted">None yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</div>{% endblock %}

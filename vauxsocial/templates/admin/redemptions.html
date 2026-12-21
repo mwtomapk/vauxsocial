@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Redemptions · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>Redemptions</h1>
+<div class="tablebox"><table><thead><tr><th>Member</th><th>Reward</th><th>Credits</th><th>Status</th><th>Redeemed</th><th>Used</th></tr></thead><tbody>
+{% for v in rows %}<tr><td>{{ v.name }} <span class="muted">{{ v.member_no }}</span></td><td>{{ v.title }}</td><td>{{ v.credits }}</td><td>{{ v.status }}</td><td>{{ v.created_at|nicedate }}</td><td>{{ v.used_at[11:16] if v.used_at else '' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Members · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>Members</h1>
+<form method="get" class="row" style="justify-content:flex-start"><label for="q" class="muted" style="margin:0">Search</label><input id="q" name="q" type="text" value="{{ term }}" style="max-width:320px"><button class="btn small">Search</button></form>
+<div class="tablebox"><table><thead><tr><th>Member</th><th>Plan</th><th>Status</th><th>Credits</th><th>Joined</th></tr></thead><tbody>
+{% for m in rows %}<tr><td><a href="{{ url_for('admin.member', mid=m.id) }}"><b>{{ m.name }}</b></a><br><span class="muted">{{ m.member_no }} · {{ m.email }}</span></td><td>{{ m.plan|capitalize }}</td><td>{{ m.status|capitalize }}</td><td>{{ m.bal }}</td><td>{{ m.joined_on|nicedate }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No members yet.</td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

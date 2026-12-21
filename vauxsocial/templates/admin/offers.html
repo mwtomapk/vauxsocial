@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Offers · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<div class="row"><h1>Offers</h1><a class="btn" href="{{ url_for('admin.offer_edit') }}">Add an offer</a></div>
+<p class="muted">Offers and news shown on the member home page, the public site, or both. Set dates to run one for a limited time.</p>
+<div class="tablebox"><table><thead><tr><th>Offer</th><th>Shown to</th><th>Dates</th><th>Status</th><th></th></tr></thead><tbody>
+{% for o in rows %}<tr><td><b>{{ o.title }}</b><br><span class="muted">{{ o.body }}</span></td><td>{{ {'members':'Members','public':'Public site','both':'Both'}[o.audience] }}</td>
+<td>{{ (o.starts_on|nicedate) or 'Now' }} → {{ (o.ends_on|nicedate) or 'No end' }}</td><td><span class="tag {{ 'on' if o.active else 'off' }}">{{ 'Live' if o.active else 'Off' }}</span></td>
+<td><a class="btn small ghost" href="{{ url_for('admin.offer_edit', oid=o.id) }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Membership terms · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+<h1>Membership terms</h1>
+<p class="muted">Draft for review before launch.</p>
+<ul>
+<li>Members must be 18 or over. Challenge 25 applies to members and guests.</li>
+<li>Membership costs {{ setting('monthly_price_pence')|money }} a month or {{ setting('annual_price_pence')|money }} a year, paid by card. You can cancel at any time from your account.</li>
+<li>You receive {{ setting('credits_per_month') }} credit each month once that month's payment has cleared. Credits can be used on the rewards and tasting nights shown in your account.</li>
+<li>Unused credits are lost when your membership ends. Credits have no cash value and can't be exchanged for money.</li>
+<li>The {{ setting('discount_pct') }}% member discount and your member card are for you only. Credits can be used for guests.</li>
+<li>A voucher is valid once. Staff mark it used when you're served.</li>
+<li>Tasting nights are seated, with food included. Bookings can be cancelled up to {{ setting('booking_cancel_hours') }} hours before for your credits back. Staff may refuse service at any time.</li>
+<li>Failed payments, refunds and chargebacks suspend the membership until the payment is made.</li>
+<li>We may change rewards and benefits with notice. Prices include VAT.</li>
+</ul>
+</div>
+{% endblock %}

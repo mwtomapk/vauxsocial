@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Vaux Social{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if cfg.demo_payments %}<div class="demo">Demo mode: payments are simulated and no money is taken.</div>{% endif %}
+<header class="top"><div class="wrap">
+  <a class="logo" href="{{ url_for('public.home') }}"><b>VAUX</b><span>SOCIAL</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="{{ url_for('public.home') }}">Home</a>
+    <a href="{{ url_for('public.club_page') }}">{{ setting('club_name') }}</a>
+    {% if me %}<a href="{{ url_for('member.home') }}">My club</a>{% endif %}
+    {% if is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin</a>{% endif %}
+    {% if me or is_admin %}
+      <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small" style="background:#252832">Log out</button></form>
+    {% else %}<a href="{{ url_for('auth.login') }}">Log in</a>{% endif %}
+  </nav>
+</div></header>
+<main>
+<div class="wrap">
+{% with msgs = get_flashed_messages() %}{% for msg in msgs %}<div class="flash" role="status">{{ msg }}</div>{% endfor %}{% endwith %}
+</div>
+{% block body %}{% endblock %}
+</main>
+<footer><div class="wrap">Vaux Social · Monk Street, Sunderland · <a href="{{ url_for('public.terms') }}">Membership terms</a> · Over 18s only. Please drink responsibly.</div></footer>
+</body>
+</html>

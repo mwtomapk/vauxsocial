@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Cancel membership · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  <h1>Cancel membership?</h1>
+  <div class="card"><b>You have {{ balance }} credit{{ '' if balance==1 else 's' }}.</b>
+    <p class="muted">Your membership runs until {{ m.next_payment_on|nicedate }}. Use your credits before then: unused credits are lost when it ends.</p></div>
+  <div class="grid">
+    <a class="btn block" href="{{ url_for('member.home') }}">Keep my membership</a>
+    <form method="post" action="{{ url_for('member.account') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel"><button class="btn ghost block">Cancel membership</button></form>
+  </div>
+</div>
+{% endblock %}

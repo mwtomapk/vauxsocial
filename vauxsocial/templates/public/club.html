@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ setting('club_name') }} · Vaux Social{% endblock %}
+{% block body %}
+<section class="hero"><div class="wrap">
+  <h1>Join the {{ setting('club_name') }}</h1>
+  <p><span class="big">{{ setting('monthly_price_pence')|money }}</span> <span class="muted">a month · cancel any time</span></p>
+  <div class="grid" style="margin:24px 0">
+    <div class="card"><h3 style="margin:0">{{ setting('discount_pct') }}% off</h3><div class="muted">Every pint, every day. Matchdays too.</div></div>
+    <div class="card"><h3 style="margin:0">{{ setting('credits_per_month') }} credit a month</h3><div class="muted">{{ setting('pints_per_credit_note') }}. Save them up for bigger rewards.</div></div>
+    <div class="card"><h3 style="margin:0">Tasting nights</h3><div class="muted">Seated, food included, bottomless Vaux beer and the brewer's talk.</div></div>
+    <div class="card"><h3 style="margin:0">Welcome gift</h3><div class="muted">{{ setting('welcome_gift') }}.</div></div>
+  </div>
+  <p><a class="btn" href="{{ url_for('public.join', plan='monthly') }}">Join for {{ setting('monthly_price_pence')|money }} a month</a>
+     <a class="btn ghost" href="{{ url_for('public.join', plan='annual') }}">Or {{ setting('annual_price_pence')|money }} a year</a></p>
+</div></section>
+<div class="wrap">
+  {% for o in offers %}<div class="card" style="margin-top:20px"><h3 style="margin:0 0 6px">{{ o.title }}</h3><div class="muted">{{ o.body }}</div></div>{% endfor %}
+  <h2>What your credits get you</h2>
+  <div class="tablebox"><table><thead><tr><th>Reward</th><th>Credits</th></tr></thead><tbody>
+  {% for r in rewards %}<tr><td><b>{{ r.title }}</b><br><span class="muted">{{ r.description }}</span></td><td>{{ r.credit_cost }}</td></tr>{% endfor %}
+  {% for e in events %}<tr><td><b>Tasting night: {{ e.title }}</b><br><span class="muted">{{ e.starts_at|nicedate }} · {{ e.venue }}</span></td><td>{{ e.credit_cost }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

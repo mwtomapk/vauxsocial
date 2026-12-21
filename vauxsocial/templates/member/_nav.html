@@ -1,0 +1,5 @@
+<nav class="subnav" aria-label="Your club">
+{% for ep, label in [('member.home','Home'),('member.rewards','Use credits'),('member.events','Tasting nights'),('member.card','My card'),('member.activity','Activity'),('member.account','Account')] %}
+<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep else '' }}">{{ label }}</a>
+{% endfor %}
+</nav>
