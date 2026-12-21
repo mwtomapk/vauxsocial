@@ -48,6 +48,7 @@ NEW_COLUMNS = [
     ("members", "shopify_customer_id", "TEXT"),
     ("members", "shopify_discount_id", "TEXT"),
     ("bookings", "reminded", "INTEGER NOT NULL DEFAULT 0"),
+    ("members", "tv_ok", "INTEGER NOT NULL DEFAULT 0"),
 ]
 
 

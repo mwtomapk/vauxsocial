@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Leaderboard · Admin{% endblock %}
+{% block body %}<div class="wrap">{% include "admin/_nav.html" %}
+<h1>Pint leaderboard</h1>
+<p class="muted">Add each home game. On the day the site counts pints from Square every 30 seconds between the start and end times, and the TV updates itself. Halves count as half a pint. For past games, type the total in and it's used as it is.</p>
+{% if cfg.demo_square %}<div class="flash err">Demo mode: there's no Square key yet, so today's count is simulated. Add SQUARE_ACCESS_TOKEN to count real sales.</div>{% endif %}
+
+<div class="card stack" style="max-width:720px">
+<h2 style="margin:0">The TV screen</h2>
+<p>Open this link on the Fire TV Stick's Silk browser and set it to full screen. No log-in is needed, so keep the link to yourselves.</p>
+<p><a href="{{ tv_url }}" target="_blank" rel="noopener"><b>{{ tv_url }}</b></a></p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="newkey">
+<button class="btn ghost">Make a new link (stops the old one)</button></form>
+</div>
+
+<form method="post" class="card stack" style="max-width:720px"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="add">
+<h2 style="margin:0">Add a home game</h2>
+<div><label for="opponent">Opponent</label><input id="opponent" name="opponent" type="text" placeholder="Fulham" required></div>
+<div><label for="match_date">Date</label><input id="match_date" name="match_date" type="date" required></div>
+<div style="display:flex;gap:12px"><div style="flex:1"><label for="count_from">Count from</label><input id="count_from" name="count_from" type="time" value="10:00"></div>
+<div style="flex:1"><label for="count_to">Count until</label><input id="count_to" name="count_to" type="time" value="23:59"></div></div>
+<div><label for="pints">Pints (only for a past game, otherwise leave empty)</label><input id="pints" name="pints" type="number" step="0.5" min="0"></div>
+<button class="btn" style="align-self:flex-start">Add game</button>
+</form>
+
+<h2>Games</h2>
+<div class="tablebox"><table><thead><tr><th>Date</th><th>Opponent</th><th>Pints</th><th>Members saved</th><th>Counted</th><th></th></tr></thead><tbody>
+{% for f in fixtures %}<tr><td>{{ f.match_date|nicedate }}</td><td>{{ f.opponent }}</td><td><b>{{ '{:,.0f}'.format(f.pints) }}</b></td>
+<td>{{ f.member_saved_pence|money if not f.manual else '–' }}</td>
+<td class="muted">{{ 'By hand' if f.manual else (f.updated_at or 'Not yet') }}</td>
+<td style="white-space:nowrap">
+{% if not f.manual %}<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="refresh"><input type="hidden" name="id" value="{{ f.id }}"><button class="btn small ghost">Recount</button></form>{% endif %}
+<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ f.id }}"><button class="btn small ghost">Delete</button></form>
+</td></tr>{% else %}<tr><td colspan="6" class="muted">No games yet.</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted">The screen shows venue totals and members' savings only. It never shows what any one person drank. New members' first names appear only if they ticked the box when joining.</p>
+</div>{% endblock %}

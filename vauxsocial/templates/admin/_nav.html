@@ -1,5 +1,5 @@
 <nav class="subnav" aria-label="Admin">
-{% for ep, label in [('admin.dashboard','Overview'),('admin.rewards','Rewards'),('admin.offers','Offers'),('admin.events','Tasting nights'),('admin.members','Members'),('admin.redemptions','Redemptions'),('admin.messages','Messages'),('admin.settings','Settings'),('admin.changes','Change log')] %}
+{% for ep, label in [('admin.dashboard','Overview'),('admin.rewards','Rewards'),('admin.offers','Offers'),('admin.events','Tasting nights'),('admin.members','Members'),('admin.redemptions','Redemptions'),('admin.messages','Messages'),('admin.leaderboard','Leaderboard'),('admin.settings','Settings'),('admin.changes','Change log')] %}
 <a href="{{ url_for(ep) }}" class="{{ 'on' if (request.endpoint or '').startswith(ep[:-1]) else '' }}">{{ label }}</a>
 {% endfor %}
 </nav>

@@ -15,6 +15,11 @@ DEFAULT_SETTINGS = {
     "booking_cancel_hours": "48",
     "join_open": "1",
     "whatsapp_url": "",
+    "tv_key": "",
+    "pint_words": "pint",
+    "half_words": "half",
+    "member_discount_name": "Vaux Club",
+    "pint_value_pence": "500",
 }
 
 
@@ -41,6 +46,9 @@ class Config:
         self.SHOPIFY_CLIENT_SECRET = env.get("SHOPIFY_CLIENT_SECRET", "")
         self.SHOPIFY_ACCESS_TOKEN = env.get("SHOPIFY_ACCESS_TOKEN", "")
         self.SHOPIFY_WEBHOOK_SECRET = env.get("SHOPIFY_WEBHOOK_SECRET", "")
+        self.SQUARE_ACCESS_TOKEN = env.get("SQUARE_ACCESS_TOKEN", "")
+        self.SQUARE_LOCATION_ID = env.get("SQUARE_LOCATION_ID", "")
+        self.SQUARE_BASE = "https://connect.squareupsandbox.com" if env.get("SQUARE_ENV", "").lower() == "sandbox" else "https://connect.squareup.com"
         self.SCHEDULER = env.get("SCHEDULER", "true").lower() not in ("0", "false", "no")
         for k, v in overrides.items():
             setattr(self, k, v)
@@ -52,6 +60,10 @@ class Config:
     @property
     def demo_shopify(self):
         return not (self.SHOPIFY_STORE and (self.SHOPIFY_ACCESS_TOKEN or (self.SHOPIFY_CLIENT_ID and self.SHOPIFY_CLIENT_SECRET)))
+
+    @property
+    def demo_square(self):
+        return not self.SQUARE_ACCESS_TOKEN
 
     @property
     def demo_mail(self):

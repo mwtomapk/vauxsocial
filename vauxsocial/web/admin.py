@@ -164,6 +164,10 @@ SETTING_FIELDS = [
     ("booking_cancel_hours", "Bookings can be cancelled up to (hours before)", "number"),
     ("staff_pin", "Staff PIN for marking vouchers used", "text"),
     ("whatsapp_url", "WhatsApp Channel link (optional)", "url"),
+    ("pint_words", "Leaderboard: words in a Square item name that mean a pint (comma separated)", "text"),
+    ("half_words", "Leaderboard: words that mean a half (counts as 0.5)", "text"),
+    ("member_discount_name", "Leaderboard: name of the members' discount in Square", "text"),
+    ("pint_value_pence", "Leaderboard: value of a credit pint for the savings figure (pence)", "number"),
 ]
 
 
@@ -328,3 +332,47 @@ def redemptions():
 @admin_required
 def changes():
     return render_template("admin/log.html", rows=q("SELECT * FROM admin_log ORDER BY id DESC LIMIT 300"))
+
+
+# ---- pint leaderboard -----------------------------------------------------------------------
+
+@bp.route("/leaderboard", methods=["GET", "POST"])
+@admin_required
+def leaderboard():
+    import secrets
+    from ..services import leaderboard as lb
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "add":
+            opp = (request.form.get("opponent") or "").strip()
+            d = (request.form.get("match_date") or "").strip()
+            pints = (request.form.get("pints") or "").strip()
+            if not opp or len(d) != 10:
+                flash("Give the opponent and the date.")
+                return redirect(url_for("admin.leaderboard"))
+            ex("""INSERT INTO fixtures(opponent, match_date, count_from, count_to, pints, manual)
+                  VALUES (?,?,?,?,?,?)""",
+               (opp, d, request.form.get("count_from") or "10:00", request.form.get("count_to") or "23:59",
+                float(pints) if pints else 0, 1 if pints else 0))
+            log("fixture added", f"{opp} {d}")
+            flash(f"{opp} added." + (" Pints entered by hand." if pints else " It will count from Square on the day."))
+        elif action == "delete":
+            ex("DELETE FROM fixtures WHERE id=?", (_int("id"),))
+            log("fixture deleted", str(_int("id")))
+        elif action == "refresh":
+            fx = q("SELECT * FROM fixtures WHERE id=?", (_int("id"),), one=True)
+            try:
+                lb.refresh(dict(fx, manual=0)) if fx else None
+                flash("Recounted from Square.")
+            except lb.SquareError as e:
+                flash(str(e))
+        elif action == "newkey":
+            set_setting("tv_key", secrets.token_urlsafe(9))
+            log("tv link changed")
+            flash("New screen link made. The old link stops working.")
+        return redirect(url_for("admin.leaderboard"))
+    if not setting("tv_key"):
+        set_setting("tv_key", secrets.token_urlsafe(9))
+    fixtures = q("SELECT * FROM fixtures ORDER BY match_date DESC")
+    return render_template("admin/leaderboard.html", fixtures=fixtures,
+                           tv_url=url_for("tv.screen", key=setting("tv_key"), _external=True))

@@ -70,3 +70,15 @@ Shopify set-up: in Shopify's Dev Dashboard create an app for the store with the 
 - Square: member QR scan at the till for the discount.
 - Apple and Google Wallet cards (direct, no third-party service).
 - Instagram feed on the home page.
+
+## Pint leaderboard and the TV screen
+
+Admin → Leaderboard. Add each home game (opponent and date). Past games can be typed in by hand.
+
+- **Live count:** on a matchday the site reads completed sales from Square every 30 seconds between the game's start and end times. An item whose name contains "pint" counts as 1, "half" as 0.5. Change the words in Settings if your Square item names differ.
+- **Member savings:** the Vaux Club discount applied in Square (the discount's name must contain "Vaux Club"; change it in Settings), plus credit pints handed out from vouchers that day. The average is per member who got the discount today: Square customers, or tabs with the discount where no customer was attached.
+- **The TV:** Admin → Leaderboard shows the screen's secret link. Open it in the Fire TV Stick's Silk browser, full screen, and turn off the Fire Stick's screensaver and sleep. It updates every 20 seconds, rotates between the leaderboard, members' savings and a join panel with a QR code, and reloads itself every 6 hours.
+- **Welcome messages:** new members are welcomed by first name only if they ticked the box when joining.
+- The screen shows venue totals only, never what any one person drank.
+
+Square set-up: create an access token in the Square Developer Dashboard with `ORDERS_READ` and `MERCHANT_PROFILE_READ`, and set `SQUARE_ACCESS_TOKEN` (and `SQUARE_LOCATION_ID` if you have more than one location). Without a token the count is simulated.

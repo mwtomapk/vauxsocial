@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaux Social · Pint leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Sized for a 1080p TV; everything scales with the screen width (vw) so it also works on 720p sticks. */
+:root{--navy:#252832;--navy2:#1D1F27;--red:#C3332F;--cream:#F3EEE4;--muted:#9AA0AE}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--navy);color:#fff;font-family:Montserrat,Arial,sans-serif;overflow:hidden;cursor:none}
+.screen{display:grid;grid-template-columns:44fr 56fr;height:100vh}
+.left{background:var(--red);padding:3.2vw 3vw;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.logo{font-weight:900;letter-spacing:.3vw;font-size:1.7vw}
+.logo span{font-weight:600;opacity:.85;margin-left:.6vw}
+.kicker{text-transform:uppercase;font-weight:700;letter-spacing:.25vw;font-size:1.25vw;opacity:.9}
+.opp{font-weight:900;text-transform:uppercase;font-size:3.6vw;line-height:1;margin-top:.6vw}
+.count{font-weight:900;font-size:11.5vw;line-height:.9;padding-bottom:1.6vw;letter-spacing:-.3vw;font-variant-numeric:tabular-nums;margin-top:1.2vw}
+.unit{font-weight:800;font-size:2.4vw;text-transform:uppercase;letter-spacing:.3vw}
+.bar{height:1.6vw;background:rgba(0,0,0,.25);margin-top:2vw;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:#fff;transition:width 1.2s ease}
+.barlab{display:flex;justify-content:space-between;white-space:nowrap;gap:1vw;font-weight:700;font-size:1.15vw;margin-top:.7vw;text-transform:uppercase;letter-spacing:.1vw}
+.newrec{font-weight:900;font-size:2vw;text-transform:uppercase;background:#fff;color:var(--red);display:inline-block;padding:.4vw 1vw;margin-top:1.4vw;animation:pulse 1.2s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+.bump{animation:bump .6s ease}
+@keyframes bump{40%{transform:scale(1.04)}}
+.right{padding:3.2vw 3.4vw;display:flex;flex-direction:column;position:relative}
+.panel{position:absolute;inset:3.2vw 3.4vw 6vw;opacity:0;transform:translateY(1.5vw);transition:opacity .8s,transform .8s;display:flex;flex-direction:column}
+.panel.on{opacity:1;transform:none}
+h2{font-weight:900;text-transform:uppercase;font-size:2.6vw;letter-spacing:.15vw;margin-bottom:1.6vw}
+h2 b{color:var(--red)}
+.rows{display:flex;flex-direction:column;gap:.55vw}
+.row{display:grid;grid-template-columns:3vw 1fr auto;align-items:baseline;font-size:1.65vw;font-weight:600;padding:.55vw .9vw;background:var(--navy2)}
+.row .pos{font-weight:900;color:var(--muted)}
+.row .n{font-weight:900;font-variant-numeric:tabular-nums}
+.row .d{color:var(--muted);font-weight:500;font-size:1.15vw;margin-left:.8vw}
+.row.top{background:var(--red)}
+.row.top .pos,.row.top .d{color:#fff}
+.row.live{outline:.2vw solid #fff}
+.huge{font-weight:900;font-size:8.5vw;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.huge small{font-size:3vw}
+.lead{font-size:2.1vw;font-weight:700;margin-top:1vw;line-height:1.25}
+.sub{font-size:1.5vw;color:var(--muted);font-weight:600;margin-top:1.2vw;line-height:1.35}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw;margin-top:2.2vw}
+.stat{background:var(--navy2);padding:1.4vw}
+.stat b{display:block;font-size:3.6vw;font-weight:900;font-variant-numeric:tabular-nums}
+.stat span{font-size:1.15vw;text-transform:uppercase;letter-spacing:.12vw;color:var(--muted);font-weight:700}
+.join{display:grid;grid-template-columns:1fr auto;gap:2.4vw;align-items:center;flex:1}
+.join ul{list-style:none;margin-top:1.4vw}
+.join li{font-size:1.75vw;font-weight:700;padding:.6vw 0;border-bottom:.1vw solid rgba(255,255,255,.12)}
+.join li::before{content:"✓";color:var(--red);font-weight:900;margin-right:1vw}
+.qr{background:#fff;padding:1vw;width:19vw}
+.qr svg{width:100%;height:auto;display:block}
+.qrlab{text-align:center;font-weight:800;font-size:1.15vw;margin-top:.8vw;text-transform:uppercase;letter-spacing:.1vw}
+.price{font-weight:900;font-size:4.2vw;line-height:1}
+.price small{font-size:1.6vw;color:var(--muted);font-weight:700}
+.dots{position:absolute;left:3.4vw;bottom:2.6vw;display:flex;gap:.6vw}
+.dots i{width:.9vw;height:.9vw;background:rgba(255,255,255,.2)}
+.dots i.on{background:var(--red)}
+.ticker{position:absolute;right:3.4vw;bottom:2.3vw;font-size:1.05vw;color:var(--muted);font-weight:600}
+.welcome{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--navy);opacity:0;pointer-events:none;transition:opacity .6s;z-index:9}
+.welcome.on{opacity:1}
+.welcome div{text-align:center}
+.welcome .k{font-size:2vw;font-weight:800;letter-spacing:.4vw;text-transform:uppercase;color:var(--red)}
+.welcome .w{font-size:7vw;font-weight:900;text-transform:uppercase;line-height:1.05;margin-top:1vw}
+.welcome .s{font-size:1.8vw;color:var(--muted);font-weight:700;margin-top:1.4vw}
+.idle .count{font-size:7vw}
+.demo{position:fixed;top:0;right:0;background:#000;color:#fff;font-size:.9vw;padding:.3vw .8vw;font-weight:700;opacity:.7}
+</style>
+</head>
+<body>
+<div class="screen">
+  <section class="left" id="left">
+    <div class="logo">VAUX<span>SOCIAL</span></div>
+    <div>
+      <div class="kicker" id="kicker">Pints poured today</div>
+      <div class="opp" id="opp">&nbsp;</div>
+      <div class="count" id="count">0</div>
+      <div class="unit">pints</div>
+      <div class="bar"><i id="bar" style="width:0"></i></div>
+      <div class="barlab"><span id="barl">&nbsp;</span><span id="barr">&nbsp;</span></div>
+      <div id="rec"></div>
+    </div>
+    <div class="kicker" style="font-size:1vw;opacity:.75">Please drink responsibly</div>
+  </section>
+  <section class="right">
+    <div class="panel" data-p="board">
+      <h2>Pint <b>leaderboard</b></h2>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="panel" data-p="saved">
+      <h2><b id="clubname">Vaux Club</b> members today</h2>
+      <div class="huge" id="saved">£0</div>
+      <div class="lead">saved by members so far today</div>
+      <div class="stats">
+        <div class="stat"><b id="avg">£0</b><span>Average saved per member today</span></div>
+        <div class="stat"><b id="freet">0</b><span>Free pints from credits today</span></div>
+        <div class="stat"><b id="frees">0</b><span>Free pints this season</span></div>
+        <div class="stat"><b id="members">0</b><span>Members and counting</span></div>
+      </div>
+    </div>
+    <div class="panel" data-p="join">
+      <h2>Join the <b id="clubname2">Vaux Club</b></h2>
+      <div class="join">
+        <div>
+          <div class="price" id="price">£10<small> a month</small></div>
+          <ul>
+            <li id="b1">10% off every pint, every day</li>
+            <li>2 free pints every month</li>
+            <li>Tasting nights &amp; a Vaux glass</li>
+            <li>Cancel any time</li>
+          </ul>
+          <div class="sub" id="pays">Join at the bar, before you get served.</div>
+        </div>
+        <div><div class="qr">{{ join_qr|safe }}</div><div class="qrlab">Scan to join<br>{{ join_url }}</div></div>
+      </div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="ticker" id="ticker"></div>
+  </section>
+</div>
+<div class="welcome" id="welcome"><div><div class="k">Welcome to the club</div><div class="w" id="wname"></div><div class="s">Our newest Vaux Club member</div></div></div>
+<div class="demo" id="demo" hidden>DEMO COUNT</div>
+<script>
+// Polls the site every 20 s; rotates the right-hand panels every 12 s. Survives the Wi-Fi dropping:
+// it keeps showing the last figures and tries again.
+const KEY = {{ key|tojson }};
+const panels = [...document.querySelectorAll('.panel')];
+let D = null, shown = 0, onPanel = 0, seenWelcome = new Set(), firstLoad = true;
+const money = p => '£' + (p / 100).toLocaleString('en-GB', {minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2});
+const n = x => Math.round(x).toLocaleString('en-GB');
+const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+const $ = id => document.getElementById(id);
+
+document.getElementById('dots').innerHTML = panels.map(() => '<i></i>').join('');
+function rotate() {
+  // skip the savings panel until members have saved something today, so it never shows £0
+  for (let i = 0; i < panels.length; i++) {
+    const p = panels[onPanel];
+    if (p.dataset.p === 'saved' && D && !D.saved_today_pence) onPanel = (onPanel + 1) % panels.length; else break;
+  }
+  panels.forEach((p, i) => p.classList.toggle('on', i === onPanel));
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i === onPanel));
+  onPanel = (onPanel + 1) % panels.length;
+}
+
+function animateCount(to) {
+  const from = shown, start = performance.now(), dur = firstLoad ? 1500 : 1200;
+  if (to > from && !firstLoad) { $('count').classList.remove('bump'); void $('count').offsetWidth; $('count').classList.add('bump'); }
+  (function step(t) {
+    const k = Math.min(1, (t - start) / dur), v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+    $('count').textContent = n(v);
+    if (k < 1) requestAnimationFrame(step);
+  })(start);
+  shown = to;
+}
+
+function render() {
+  const d = D, today = d.today, rec = d.record;
+  $('demo').hidden = !d.demo;
+  document.body.classList.toggle('idle', !today);
+  if (today) {
+    $('kicker').textContent = 'Pints poured today';
+    $('opp').textContent = 'v ' + today.opponent;
+    animateCount(today.pints);
+    const target = rec && rec.pints > today.pints ? rec.pints : null;
+    if (target) {
+      $('bar').style.width = Math.min(100, today.pints / target * 100) + '%';
+      $('barl').textContent = n(target - today.pints) + ' to go';
+      $('barr').textContent = 'Record: ' + n(target) + ' v ' + rec.opponent;
+      $('rec').innerHTML = '';
+    } else {
+      $('bar').style.width = '100%';
+      $('barl').textContent = rec ? 'Season record' : '';
+      $('barr').textContent = '';
+      $('rec').innerHTML = today.pints > 0 && d.season.length > 1 ? '<span class="newrec">New record!</span>' : '';
+    }
+  } else {
+    $('kicker').textContent = 'Season record';
+    $('opp').textContent = rec ? 'v ' + rec.opponent : 'No games yet';
+    animateCount(rec ? rec.pints : 0);
+    $('bar').style.width = '100%'; $('barl').textContent = rec ? nice(rec.date) : ''; $('barr').textContent = '';
+    $('rec').innerHTML = '';
+  }
+  // leaderboard: most pints first, today's game outlined
+  const rows = [...d.season].sort((a, b) => b.pints - a.pints).slice(0, 9);
+  $('rows').innerHTML = rows.map((r, i) =>
+    `<div class="row${i === 0 ? ' top' : ''}${today && r.date === today.match_date ? ' live' : ''}">
+       <span class="pos">${i + 1}</span><span>${r.opponent}<span class="d">${nice(r.date)}</span></span><span class="n">${n(r.pints)}</span></div>`).join('')
+    || '<div class="sub">The first home game will appear here.</div>';
+  $('saved').textContent = '£' + n(d.saved_today_pence / 100);
+  $('avg').textContent = d.avg_saved_pence ? money(d.avg_saved_pence) : '–';
+  $('freet').textContent = n(d.credit_pints_today);
+  $('frees').textContent = n(d.free_pints_season);
+  $('members').textContent = n(d.members);
+  // hide tiles that would show nothing yet (a member count only once it impresses)
+  const show = (id, ok) => { $(id).parentElement.style.display = ok ? '' : 'none'; };
+  show('avg', d.avg_saved_pence > 0); show('freet', d.credit_pints_today > 0);
+  show('frees', d.free_pints_season > 0); show('members', d.members >= 25);
+  $('clubname').textContent = $('clubname2').textContent = d.club_name;
+  $('price').innerHTML = money(d.monthly_price_pence) + '<small> a month</small>';
+  $('b1').textContent = d.discount_pct + '% off every pint, every day';
+  $('pays').textContent = d.joined_today ? `${d.joined_today} joined today. Scan the code and you're in before you're served.` : 'Scan the code and you\'re in before you\'re served.';
+  $('ticker').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});
+  // welcome new members (first names, only those who agreed). Not on first load, so a restart doesn't replay them.
+  const fresh = d.welcome.filter(w => !seenWelcome.has(w));
+  d.welcome.forEach(w => seenWelcome.add(w));
+  if (!firstLoad && fresh.length) showWelcome(fresh);
+  firstLoad = false;
+}
+
+function showWelcome(names) {
+  const name = names.shift();
+  $('wname').textContent = name;
+  $('welcome').classList.add('on');
+  setTimeout(() => { $('welcome').classList.remove('on'); if (names.length) setTimeout(() => showWelcome(names), 900); }, 7000);
+}
+
+async function poll() {
+  try {
+    const r = await fetch(`/tv/${encodeURIComponent(KEY)}/data`, {cache: 'no-store'});
+    if (r.ok) { D = await r.json(); render(); }
+  } catch (e) { /* keep showing the last figures */ }
+}
+poll(); rotate();
+setInterval(poll, 20000);
+setInterval(rotate, 12000);
+// reload every 6 hours so the page picks up any site updates
+setTimeout(() => location.reload(), 6 * 3600 * 1000);
+</script>
+</body>
+</html>

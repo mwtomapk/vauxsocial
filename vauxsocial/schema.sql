@@ -171,3 +171,17 @@ CREATE TABLE IF NOT EXISTS shop_orders (
     saved_pence INTEGER NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Home games for the pint leaderboard. The live figures are refreshed from Square during the counting window.
+CREATE TABLE IF NOT EXISTS fixtures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    opponent TEXT NOT NULL,
+    match_date TEXT NOT NULL,                      -- YYYY-MM-DD
+    count_from TEXT NOT NULL DEFAULT '10:00',      -- UK time the count starts
+    count_to TEXT NOT NULL DEFAULT '23:59',
+    pints REAL NOT NULL DEFAULT 0,
+    member_saved_pence INTEGER NOT NULL DEFAULT 0,
+    member_visits INTEGER NOT NULL DEFAULT 0,       -- members who got the discount (Square customers, else tabs)
+    manual INTEGER NOT NULL DEFAULT 0,             -- 1 = pints typed in by hand (past games), never overwritten
+    updated_at TEXT
+);

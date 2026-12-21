@@ -37,12 +37,12 @@ def join():
         elif not current_app.config["VS"].demo_payments:
             try:
                 return redirect(payments.start_checkout(request.form.get("name"), request.form.get("email"), plan,
-                                                        news=bool(request.form.get("news"))), 303)
+                                                        news=bool(request.form.get("news")), tv=bool(request.form.get("tv"))), 303)
             except club.ClubError as e:
                 flash(str(e))
         else:
             try:
-                mid = club.join(request.form.get("name"), request.form.get("email"), plan, news=bool(request.form.get("news")))
+                mid = club.join(request.form.get("name"), request.form.get("email"), plan, news=bool(request.form.get("news")), tv=bool(request.form.get("tv")))
             except club.ClubError as e:
                 flash(str(e))
             else:

@@ -32,7 +32,8 @@ def create_app(cfg=None):
     from .web.admin import bp as admin_bp
     from .web.stripe_hook import bp as stripe_bp
     from .web.shopify_hook import bp as shopify_bp
-    for bp in (auth_bp, public_bp, member_bp, admin_bp, stripe_bp, shopify_bp):
+    from .web.tv import bp as tv_bp
+    for bp in (auth_bp, public_bp, member_bp, admin_bp, stripe_bp, shopify_bp, tv_bp):
         app.register_blueprint(bp)
 
     _filters(app)

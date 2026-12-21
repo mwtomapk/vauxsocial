@@ -37,7 +37,7 @@ def _member_no(member_id):
     return f"VC{member_id:04d}"
 
 
-def join(name, email, plan, news=False):
+def join(name, email, plan, news=False, tv=False):
     """Create a member and take the first payment. In demo mode the payment always succeeds."""
     name, email = (name or "").strip(), (email or "").strip().lower()
     if not name or "@" not in email:
@@ -49,8 +49,8 @@ def join(name, email, plan, news=False):
     if q("SELECT 1 FROM members WHERE email=?", (email,), one=True):
         raise ClubError("That email address is already a member. Log in instead.")
     d = today()
-    mid = ex("INSERT INTO members(name, email, plan, joined_on, news_ok) VALUES (?,?,?,?,?)",
-             (name, email, plan, d.isoformat(), 1 if news else 0))
+    mid = ex("INSERT INTO members(name, email, plan, joined_on, news_ok, tv_ok) VALUES (?,?,?,?,?,?)",
+             (name, email, plan, d.isoformat(), 1 if news else 0, 1 if tv else 0))
     ex("UPDATE members SET member_no=? WHERE id=?", (_member_no(mid), mid))
     take_payment(mid, d)
     after_join(mid)

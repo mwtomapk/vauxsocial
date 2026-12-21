@@ -40,12 +40,26 @@ def tick(app):
         return result
 
 
-def start(app, every_seconds=300):
+def live_tick(app):
+    """Recount today's matchday pints from Square. Several workers may do this at once; each just writes the same total."""
+    with app.app_context():
+        from . import leaderboard
+        return leaderboard.tick()
+
+
+def start(app, every_seconds=300, live_seconds=30):
     def loop():
+        last_daily = 0
         while True:
+            if time.time() - last_daily >= every_seconds:
+                last_daily = time.time()
+                try:
+                    tick(app)
+                except Exception:  # keep the thread alive; the next tick tries again tomorrow
+                    app.logger.exception("Daily job failed")
             try:
-                tick(app)
-            except Exception:  # keep the thread alive; the next tick tries again tomorrow
-                app.logger.exception("Daily job failed")
-            time.sleep(every_seconds)
+                live_tick(app)
+            except Exception:
+                app.logger.exception("Leaderboard count failed")
+            time.sleep(live_seconds)
     threading.Thread(target=loop, daemon=True, name="vauxsocial-scheduler").start()
