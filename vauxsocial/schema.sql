@@ -127,3 +127,12 @@ CREATE TABLE IF NOT EXISTS admin_log (
     detail TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- One row per day the daily job has run, so it never runs twice even with several web workers.
+CREATE TABLE IF NOT EXISTS job_runs (
+    job TEXT NOT NULL,
+    day TEXT NOT NULL,
+    started_at TEXT NOT NULL DEFAULT (datetime('now')),
+    result TEXT,
+    PRIMARY KEY (job, day)
+);

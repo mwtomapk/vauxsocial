@@ -2,11 +2,11 @@
 import base64
 
 import segno
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 
 from ..auth import current_member, member_required
 from ..db import q, setting, today
-from ..services import club
+from ..services import club, payments
 
 bp = Blueprint("member", __name__, url_prefix="/me")
 
@@ -123,10 +123,15 @@ def account():
     m = current_member()
     if request.method == "POST":
         action = request.form.get("action")
+        live = not current_app.config["VS"].demo_payments and m["stripe_subscription_id"]
+        if action == "billing" and live:
+            return redirect(payments.billing_page_url(m), 303)
         if action == "cancel":
+            payments.set_cancel(m, True) if live else None
             club.cancel(m["id"])
             flash("Your membership is cancelled. Your credits can be used until it ends.")
         elif action == "undo":
+            payments.set_cancel(m, False) if live else None
             club.undo_cancel(m["id"])
             flash("Welcome back. Your membership carries on as before.")
         return redirect(url_for("member.account"))

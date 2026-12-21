@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Welcome · Vaux Social{% endblock %}
+{% block body %}
+<div class="wrap narrow">
+  {% if paid %}
+  <h1>Payment received</h1>
+  <p>We're setting up your membership. This usually takes a few seconds.</p>
+  <p><a class="btn" href="">Check again</a></p>
+  <p class="muted">If it doesn't appear in a minute, <a href="{{ url_for('auth.login') }}">log in</a> with the email you paid with.</p>
+  <meta http-equiv="refresh" content="4">
+  {% else %}
+  <h1>Payment not finished</h1>
+  <p class="muted">It looks like the payment didn't go through. You haven't been charged.</p>
+  <p><a class="btn" href="{{ url_for('public.join') }}">Try again</a></p>
+  {% endif %}
+</div>
+{% endblock %}

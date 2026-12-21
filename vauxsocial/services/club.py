@@ -80,8 +80,9 @@ def grant_monthly_credit(member_id, on_date):
     ex("UPDATE members SET next_credit_on=? WHERE id=?", ((on_date + relativedelta(months=1)).isoformat(), member_id))
 
 
-def run_daily(on_date=None):
-    """Daily job: take due payments (demo), release monthly credits, end cancelled memberships."""
+def run_daily(on_date=None, take_payments=True):
+    """Daily job: take due payments (demo only; Stripe takes them when live), release monthly credits,
+    end cancelled memberships."""
     d = on_date or today()
     iso = d.isoformat()
     done = {"payments": 0, "credits": 0, "ended": 0}
@@ -91,7 +92,7 @@ def run_daily(on_date=None):
         if b > 0:
             add_credits(m["id"], -b, "Unused credits lost when membership ended")
         done["ended"] += 1
-    for m in q("SELECT * FROM members WHERE status='active' AND next_payment_on <= ?", (iso,)):
+    for m in q("SELECT * FROM members WHERE status='active' AND next_payment_on <= ?", (iso,)) if take_payments else []:
         take_payment(m["id"], d)
         done["payments"] += 1
     for m in q("SELECT * FROM members WHERE status IN ('active','cancelling') AND next_credit_on <= ?", (iso,)):

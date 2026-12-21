@@ -3,7 +3,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, requ
 
 from ..auth import current_member, log_in
 from ..db import q, today
-from ..services import club
+from ..services import club, payments
 
 bp = Blueprint("public", __name__)
 
@@ -34,6 +34,11 @@ def join():
     if request.method == "POST":
         if not request.form.get("agree"):
             flash("Please tick to agree to the membership terms.")
+        elif not current_app.config["VS"].demo_payments:
+            try:
+                return redirect(payments.start_checkout(request.form.get("name"), request.form.get("email"), plan), 303)
+            except club.ClubError as e:
+                flash(str(e))
         else:
             try:
                 mid = club.join(request.form.get("name"), request.form.get("email"), plan)
@@ -45,6 +50,17 @@ def join():
                 flash("Welcome to the Vaux Club! Your first credit is ready to use.")
                 return redirect(url_for("member.home"))
     return render_template("public/join.html", plan=plan, demo=current_app.config["VS"].demo_payments)
+
+
+@bp.route("/join/done")
+def join_done():
+    """Stripe sends new members back here. The webhook creates the member, usually within seconds."""
+    email = payments.finished_checkout_email(request.args.get("session_id", "")) if request.args.get("session_id") else None
+    if email and q("SELECT 1 FROM members WHERE email=?", (email,), one=True):
+        log_in(email)
+        flash("Welcome to the Vaux Club! Your first credit is ready to use.")
+        return redirect(url_for("member.home"))
+    return render_template("public/join_done.html", paid=bool(email))
 
 
 @bp.route("/terms")

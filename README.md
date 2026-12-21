@@ -22,12 +22,38 @@ Log in at `/login`. In demo mode no email is sent: the login link appears on the
 
 ## Daily job
 
-`flask --app vauxsocial daily` takes due payments (demo), releases monthly credits and ends cancelled memberships. Run it once a day (Render cron job).
+Runs by itself inside the web app from 6am UK time (once a day, however many workers): releases monthly credits and ends cancelled memberships, and in demo mode takes the pretend payments. To run it by hand: `flask --app vauxsocial daily`. Set `SCHEDULER=false` to switch it off.
 
-## Still to do before going live
+## Payments (Stripe)
 
-1. Stripe: real card payments, the customer billing page (update card, switch plan) and webhooks for failed payments and chargebacks.
-2. Square: member QR scan at the till and the member discount.
-3. Apple and Google Wallet cards.
-4. Resend for login emails (set `RESEND_API_KEY`).
-5. Change the staff PIN from 1234 in Settings, and have the terms checked.
+With `STRIPE_SECRET_KEY` set, joining goes to Stripe's payment page and members manage their card on Stripe's billing page. The app never sees card details. Members are created, credited, paused and ended only from Stripe's webhook events (`/stripe/webhook`):
+
+| Stripe event | What happens |
+| --- | --- |
+| `checkout.session.completed` | Member created |
+| `invoice.paid` | Payment recorded, member active, monthly credit released |
+| `invoice.payment_failed` | Member paused (can't use credits) |
+| `customer.subscription.updated` | Cancelling at period end, or cancel undone |
+| `customer.subscription.deleted` | Membership ended, unused credits removed |
+| `charge.dispute.created` | Member paused |
+
+## Going live
+
+1. **GitHub:** push this code to a private repo (`vauxsocial`).
+2. **Render:** New → Blueprint → pick the repo. It creates the web service with a 1 GB disk for the database. Set `ADMIN_EMAILS` to your email.
+3. **Domain:** in Render, open the service → Settings → Custom Domains → add `vauxsocial.co.uk` and `www.vauxsocial.co.uk`. Render shows the DNS records to add at your domain registrar (an A record for the bare domain and a CNAME for www). Certificates are issued automatically.
+4. **Stripe (start in test mode):**
+   - Products → add "Vaux Club" with two prices: £10 monthly and £100 yearly. Copy each price ID (`price_…`) into `STRIPE_PRICE_MONTHLY` and `STRIPE_PRICE_ANNUAL`.
+   - Developers → API keys → copy the secret key into `STRIPE_SECRET_KEY`.
+   - Developers → Webhooks → add endpoint `https://vauxsocial.co.uk/stripe/webhook` with the six events above. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
+   - Settings → Billing → Customer portal: allow updating payment methods, switching between the two prices, viewing invoices and cancelling at the end of the period.
+   - Test with card 4242 4242 4242 4242, then swap to live keys and live price IDs.
+   - Keep the prices in Admin → Settings the same as the Stripe prices (Stripe is what actually charges).
+5. **Email:** add the domain in Resend, set `RESEND_API_KEY`, so login links are emailed.
+6. **Before launch:** change the staff PIN from 1234 in Admin → Settings, and have the membership terms checked.
+
+## Still to build
+
+- Square: member QR scan at the till for the discount.
+- Apple and Google Wallet cards (direct, no third-party service).
+- Instagram feed on the home page.

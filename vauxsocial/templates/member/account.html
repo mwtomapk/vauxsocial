@@ -11,7 +11,10 @@
     <div class="row"><span class="muted">Next payment</span><span>{{ m.next_payment_on|nicedate if m.status=='active' else 'None' }}</span></div>
     <div class="row"><span class="muted">Email</span><span>{{ m.email }}</span></div>
   </div>
-  <p class="muted">Updating your card and switching plan will open the payment provider's secure page once live payments are connected.</p>
+  {% if m.stripe_customer_id and not cfg.demo_payments %}
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="billing"><button class="btn white">Update card, switch plan or see receipts</button></form>
+  <p class="muted" style="font-size:14px">Opens Stripe's secure page. We never see or store your card details.</p>
+  {% else %}<p class="muted">Card updates and plan changes open Stripe's secure page once live payments are switched on.</p>{% endif %}
   {% if m.status == 'cancelling' %}
     <div class="card">Cancelled. Your membership and credits last until {{ m.ends_on|nicedate }}.
       <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="undo"><button class="btn small">Keep my membership</button></form></div>

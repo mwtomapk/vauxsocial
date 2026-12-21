@@ -10,7 +10,7 @@ from vauxsocial.db import q, setting
 @pytest.fixture
 def app(tmp_path):
     cfg = Config(DATABASE_PATH=str(tmp_path / "t.sqlite3"), ADMIN_EMAILS=["boss@vaux.beer"], DEV_LOGIN_AS="",
-                 SECRET_KEY="test", STRIPE_SECRET_KEY="", RESEND_API_KEY="")
+                 SECRET_KEY="test", STRIPE_SECRET_KEY="", RESEND_API_KEY="", SCHEDULER=False)
     app = create_app(cfg)
     app.config.update(TESTING=True, TESTING_NO_CSRF=True, TODAY_OVERRIDE=date(2027, 1, 10))
     return app

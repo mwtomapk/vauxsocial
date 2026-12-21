@@ -30,11 +30,15 @@ def create_app(cfg=None):
     from .web.public import bp as public_bp
     from .web.member import bp as member_bp
     from .web.admin import bp as admin_bp
-    for bp in (auth_bp, public_bp, member_bp, admin_bp):
+    from .web.stripe_hook import bp as stripe_bp
+    for bp in (auth_bp, public_bp, member_bp, admin_bp, stripe_bp):
         app.register_blueprint(bp)
 
     _filters(app)
     _cli(app)
+    if cfg.SCHEDULER and not app.config.get("TESTING"):
+        from .services import scheduler
+        scheduler.start(app)
     return app
 
 
@@ -43,7 +47,7 @@ def _csrf(app):
     def _check():
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(16)
-        if request.method == "POST" and not app.config.get("TESTING_NO_CSRF"):
+        if request.method == "POST" and request.endpoint != "stripe_hook.webhook" and not app.config.get("TESTING_NO_CSRF"):
             if request.form.get("csrf") != session.get("csrf"):
                 abort(400, "This form has expired. Go back, refresh the page and try again.")
 
@@ -81,7 +85,7 @@ def _cli(app):
     def daily():
         """Take due payments (demo), release monthly credits and end cancelled memberships."""
         from .services import club
-        click.echo(club.run_daily())
+        click.echo(club.run_daily(take_payments=app.config["VS"].demo_payments))
 
     @app.cli.command("demo-data")
     def demo_data():

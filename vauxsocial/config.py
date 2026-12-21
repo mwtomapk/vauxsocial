@@ -30,8 +30,12 @@ class Config:
         self.ADMIN_EMAILS = _list("ADMIN_EMAILS")
         self.DEV_LOGIN_AS = (env.get("DEV_LOGIN_AS") or "").strip().lower()
         self.STRIPE_SECRET_KEY = env.get("STRIPE_SECRET_KEY", "")
+        self.STRIPE_WEBHOOK_SECRET = env.get("STRIPE_WEBHOOK_SECRET", "")
+        self.STRIPE_PRICE_MONTHLY = env.get("STRIPE_PRICE_MONTHLY", "")
+        self.STRIPE_PRICE_ANNUAL = env.get("STRIPE_PRICE_ANNUAL", "")
         self.RESEND_API_KEY = env.get("RESEND_API_KEY", "")
         self.MAIL_FROM = env.get("MAIL_FROM", "Vaux Social <club@vauxsocial.co.uk>")
+        self.SCHEDULER = env.get("SCHEDULER", "true").lower() not in ("0", "false", "no")
         for k, v in overrides.items():
             setattr(self, k, v)
 
