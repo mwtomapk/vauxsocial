@@ -66,7 +66,8 @@ def login():
                (token, email, (datetime.utcnow() + timedelta(minutes=30)).isoformat()))
             link = current_app.config["VS"].BASE_URL + url_for("auth.use_link", token=token, next=request.args.get("next", ""))
             if not send_login_link(email, link):
-                demo_link = link
+                # demo mode (no email set up): show the link on this page, on this same address
+                demo_link = url_for("auth.use_link", token=token, next=request.args.get("next", ""))
         # Same message either way, so the form doesn't reveal who is a member.
         flash("If that email belongs to a member, a login link is on its way. It works once and lasts 30 minutes.")
     return render_template("public/login.html", demo_link=demo_link)
