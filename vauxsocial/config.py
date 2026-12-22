@@ -51,7 +51,7 @@ class Config:
         self.SQUARE_ACCESS_TOKEN = env.get("SQUARE_ACCESS_TOKEN", "")
         self.SQUARE_LOCATION_ID = env.get("SQUARE_LOCATION_ID", "")
         self.SQUARE_BASE = "https://connect.squareupsandbox.com" if env.get("SQUARE_ENV", "").lower() == "sandbox" else "https://connect.squareup.com"
-        # Test site: when set, every page asks for this password first (user name: vaux). Leave empty when live.
+        # Test site: when set, every page asks for this password first (any user name). Leave empty when live.
         self.SITE_PASSWORD = env.get("SITE_PASSWORD", "")
         self.SCHEDULER = env.get("SCHEDULER", "true").lower() not in ("0", "false", "no")
         for k, v in overrides.items():

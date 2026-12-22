@@ -101,6 +101,10 @@ def test_test_site_password_locks_pages_but_not_webhooks_or_tv(app):
         assert c.get("/healthz").status_code == 200
         ok = {"Authorization": "Basic " + base64.b64encode(b"vaux:letmein").decode()}
         assert c.get("/", headers=ok).status_code == 200
+        anyname = {"Authorization": "Basic " + base64.b64encode(b"michael@vaux.beer:letmein").decode()}
+        assert c.get("/", headers=anyname).status_code == 200
+        wrong = {"Authorization": "Basic " + base64.b64encode(b"vaux:nope").decode()}
+        assert c.get("/", headers=wrong).status_code == 401
         assert c.post("/stripe/webhook", data="{}").status_code != 401
         with app.app_context():
             set_setting("tv_key", "abc")

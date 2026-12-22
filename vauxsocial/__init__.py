@@ -52,13 +52,13 @@ def _csrf(app):
 
     @app.before_request
     def _site_password():
-        """A locked test site. Webhooks and the secret TV/staff links still work without it."""
+        """A locked test site: any user name, this password. Webhooks and the secret TV/staff links still work without it."""
         pw = app.config["VS"].SITE_PASSWORD
         if not pw or request.endpoint in ("stripe_hook.webhook", "shopify_hook.orders", "static", "healthz") \
                 or (request.endpoint or "").startswith("tv."):
             return None
         auth = request.authorization
-        if auth and auth.username == "vaux" and secrets.compare_digest((auth.password or "").encode(), pw.encode()):
+        if auth and secrets.compare_digest((auth.password or "").encode(), pw.encode()):
             return None
         from flask import Response
         return Response("This is the Vaux Social test site. Ask Michael for the password.", 401,
