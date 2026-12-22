@@ -90,3 +90,19 @@ def test_staff_page_needs_its_link_and_shows_code_only_when_on(app):
     with app.app_context():
         set_setting("staff_code_on", "1")
     assert "Code now" in c.get("/tv/staff/k1").get_data(as_text=True)
+
+
+def test_test_site_password_locks_pages_but_not_webhooks_or_tv(app):
+    import base64
+    app.config["VS"].SITE_PASSWORD = "letmein"
+    try:
+        c = app.test_client()
+        assert c.get("/").status_code == 401
+        ok = {"Authorization": "Basic " + base64.b64encode(b"vaux:letmein").decode()}
+        assert c.get("/", headers=ok).status_code == 200
+        assert c.post("/stripe/webhook", data="{}").status_code != 401
+        with app.app_context():
+            set_setting("tv_key", "abc")
+        assert c.get("/tv/abc").status_code == 200
+    finally:
+        app.config["VS"].SITE_PASSWORD = ""

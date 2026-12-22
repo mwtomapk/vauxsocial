@@ -20,7 +20,9 @@ services:
       - key: DATABASE_PATH
         value: /data/vauxsocial.sqlite3
       - key: BASE_URL
-        value: https://vauxsocial.co.uk
+        value: https://test.vauxsocial.co.uk
+      - key: SITE_PASSWORD
+        sync: false
       - key: ADMIN_EMAILS
         sync: false
       - key: RESEND_API_KEY
