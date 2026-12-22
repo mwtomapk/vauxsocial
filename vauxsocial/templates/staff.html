@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="{{ refresh }}">
+<title>Staff · Vaux Club</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Montserrat,Arial,sans-serif;background:#252832;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+.k{font-weight:800;letter-spacing:3px;font-size:13px;color:#9AA0AE;text-transform:uppercase}
+.sw{width:min(70vw,280px);height:min(40vw,150px);background:{{ colour.hex }};display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;text-transform:uppercase;color:{{ '#1d1f27' if colour.dark_text else '#fff' }}}
+.code{font-size:64px;font-weight:900;letter-spacing:12px;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:#9AA0AE;max-width:340px;line-height:1.5}
+</style></head><body>
+<div class="k">Vaux Club · today's colour</div>
+<div class="sw">{{ colour.name }}</div>
+{% if code_on %}<div class="k">Code now</div><div class="code">{{ code }}</div><div class="small">Previous code {{ prev }} is also fine for a minute or two.</div>{% endif %}
+<p class="small">Accept a free pint only on the live screen: this colour, the member's name, a clock ticking the right time{% if code_on %} and the code above{% endif %}. Then ring it up as "Vaux Club pint" at £0.<br>Pints redeemed today: <b>{{ redeemed }}</b></p>
+<p class="small">Keep this screen out of customers' sight.</p>
+</body></html>

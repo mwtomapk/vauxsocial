@@ -185,3 +185,11 @@ CREATE TABLE IF NOT EXISTS fixtures (
     manual INTEGER NOT NULL DEFAULT 0,             -- 1 = pints typed in by hand (past games), never overwritten
     updated_at TEXT
 );
+
+-- End-of-day check: free pints rung through Square (as the £0 "Vaux Club pint" item) against pints redeemed in the app.
+CREATE TABLE IF NOT EXISTS pint_checks (
+    day TEXT PRIMARY KEY,                          -- YYYY-MM-DD (UK)
+    rung REAL NOT NULL,
+    source TEXT NOT NULL,                          -- square | typed
+    checked_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

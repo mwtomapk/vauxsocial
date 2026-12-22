@@ -1,6 +1,31 @@
 {% extends "base.html" %}{% block title %}Redemptions · Admin{% endblock %}
 {% block body %}<div class="wrap">{% include "admin/_nav.html" %}
 <h1>Redemptions</h1>
+
+<div class="card stack" style="max-width:760px">
+<h2 style="margin:0">At the bar</h2>
+<p>Members tap <b>Show to staff now</b> at the bar. Their phone shows a live screen for one minute in today's colour, <b style="background:{{ colour.hex }};color:{{ '#1d1f27' if colour.dark_text else '#fff' }};padding:0 6px">{{ colour.name }}</b>, with their name and a ticking clock{% if code_on %} and the staff code{% endif %}. Staff ring it up as the £0 "{{ setting('free_pint_item') }}" item in Square.</p>
+<p>Staff page (today's colour{% if code_on %} and code{% endif %}): open it on a phone or tablet behind the bar, out of customers' sight.<br>
+<a href="{{ staff_url }}" target="_blank" rel="noopener"><b>{{ staff_url }}</b></a></p>
+<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="newkey"><button class="btn ghost small">Make a new staff link (stops the old one)</button></form>
+</div>
+
+<h2>Daily check</h2>
+<p class="muted">Free pints rung through Square should never be more than pints members redeemed. More rung than redeemed means pints going out without a real redemption.{% if not cfg.demo_square %} Yesterday is checked against Square automatically each morning.{% endif %}</p>
+<div class="tablebox"><table><thead><tr><th>Day</th><th>Redeemed in the app</th><th>Rung in Square</th><th>Result</th><th></th></tr></thead><tbody>
+{% for c in checks %}<tr>
+<td>{{ c.day.strftime('%a %-d %b') }}</td><td>{{ c.redeemed }}</td>
+<td>{% if c.rung is not none %}{{ '%g'|format(c.rung) }} <span class="muted">({{ 'Square' if c.source=='square' else 'typed' }})</span>{% else %}<span class="muted">Not checked</span>{% endif %}</td>
+<td>{% if c.rung is none %}–{% elif c.extra > 0 %}<b style="color:#F3B1AD">{{ '%g'|format(c.extra) }} more rung than redeemed</b>{% else %}OK{% endif %}</td>
+<td style="white-space:nowrap">
+<form method="post" style="display:inline-flex;gap:6px;align-items:center"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="typed"><input type="hidden" name="day" value="{{ c.day.isoformat() }}">
+<label class="sr-only" for="r{{ loop.index }}">Free pints rung on {{ c.day }}</label><input id="r{{ loop.index }}" name="rung" type="number" step="0.5" min="0" style="width:90px" placeholder="Rung"><button class="btn small ghost">Save</button></form>
+{% if not cfg.demo_square %}<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="square"><input type="hidden" name="day" value="{{ c.day.isoformat() }}"><button class="btn small ghost">Check Square</button></form>{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No redemptions in the last two weeks.</td></tr>{% endfor %}
+</tbody></table></div>
+
+<h2>All vouchers</h2>
 <div class="tablebox"><table><thead><tr><th>Member</th><th>Reward</th><th>Credits</th><th>Status</th><th>Redeemed</th><th>Used</th></tr></thead><tbody>
 {% for v in rows %}<tr><td>{{ v.name }} <span class="muted">{{ v.member_no }}</span></td><td>{{ v.title }}</td><td>{{ v.credits }}</td><td>{{ v.status }}</td><td>{{ v.created_at|nicedate }}</td><td>{{ v.used_at[11:16] if v.used_at else '' }}</td></tr>
 {% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}

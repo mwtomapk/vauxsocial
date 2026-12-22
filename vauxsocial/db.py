@@ -34,11 +34,12 @@ def q(sql, args=(), one=False):
     return (rows[0] if rows else None) if one else rows
 
 
-def ex(sql, args=()):
+def ex(sql, args=(), rowcount=False):
+    """Run a change. Returns the new row id, or with rowcount=True how many rows changed."""
     db = get_db()
     cur = db.execute(sql, args)
     db.commit()
-    return cur.lastrowid
+    return cur.rowcount if rowcount else cur.lastrowid
 
 
 NEW_COLUMNS = [
@@ -69,12 +70,12 @@ def init_schema(conn):
         conn.executemany(
             "INSERT INTO rewards(title, description, credit_cost, quantity, unit_label, staff_note, sort) VALUES (?,?,?,?,?,?,?)",
             [
-                ("2 pints", "Any Vaux draught at Vaux Social", 1, 2, "PINT TOKENS",
-                 "Check the clock is live, enter the PIN and hand over 2 pint tokens.", 10),
-                ("6 pints", "Great for matchday", 3, 6, "PINT TOKENS",
-                 "Check the clock is live, enter the PIN and hand over 6 pint tokens.", 20),
+                ("2 pints", "Any Vaux draught at Vaux Social", 1, 2, "PINTS",
+                 "Check today's colour and the ticking clock, then ring up 2 Vaux Club pints at £0.", 10),
+                ("6 pints", "Great for matchday", 3, 6, "PINTS",
+                 "Check today's colour and the ticking clock, then ring up 6 Vaux Club pints at £0.", 20),
                 ("8 cans", "Collect from the brewery or Vaux Social", 3, 8, "CANS",
-                 "Check the clock is live, enter the PIN and hand over 8 cans.", 30),
+                 "Check today's colour and the ticking clock, then hand over 8 cans.", 30),
             ])
     if conn.execute("SELECT COUNT(*) FROM offers").fetchone()[0] == 0:
         conn.execute("INSERT INTO offers(title, body, audience, sort) VALUES (?,?,?,?)",

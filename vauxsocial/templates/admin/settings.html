@@ -5,4 +5,5 @@
 <form method="post" class="stack card"><input type="hidden" name="csrf" value="{{ csrf }}">
 {% for key, label, kind in fields %}<div><label for="{{ key }}">{{ label }}</label><input id="{{ key }}" name="{{ key }}" type="{{ {'text':'text','number':'number','url':'url'}[kind] }}" value="{{ setting(key) }}"></div>{% endfor %}
 <label class="check"><input type="checkbox" name="join_open" value="1" {% if setting('join_open')=='1' %}checked{% endif %}> New members can join</label>
+<label class="check"><input type="checkbox" name="staff_code_on" value="1" {% if setting('staff_code_on')=='1' %}checked{% endif %}> Staff code: show a 4-digit code that changes every 10 minutes on members' screens and the staff page. Switch on if the daily check shows faked redemptions.</label>
 <button class="btn">Save settings</button></form></div>{% endblock %}

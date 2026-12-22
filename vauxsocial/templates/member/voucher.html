@@ -1,28 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Voucher · Vaux Social{% endblock %}
 {% block body %}
+{% if v.status == 'used' and live > 0 %}
+{# The live screen staff look at: today's colour, a ticking clock, the member's name. Shown for 60 seconds only. #}
+<div class="live" style="--day:{{ colour.hex }};{% if colour.dark_text %}--ink:#1d1f27{% endif %}" role="status">
+  <div class="live-top">VAUX CLUB · SHOW TO STAFF</div>
+  <div class="live-ring"><div class="live-shine"></div><b>{{ v.quantity }}</b><span>{{ v.unit_label }}</span></div>
+  <div class="live-name">{{ first }}</div>
+  <div class="live-clock" id="lclock">--:--:--</div>
+  {% if code %}<div class="live-code" aria-label="Staff code">{{ code }}</div>{% endif %}
+  <div class="live-day">{{ colour.name }} · {{ v.used_at[:10]|nicedate }}</div>
+  <div class="live-bar"><i id="lbar"></i></div>
+  <p class="live-note">{{ v.staff_note }}</p>
+</div>
+<script>
+(function(){
+  var left = {{ live }}, total = 60, clock = document.getElementById('lclock'), bar = document.getElementById('lbar');
+  var end = Date.now() + left * 1000;
+  function t(){
+    var d = new Date(); clock.textContent = d.toLocaleTimeString('en-GB');
+    var s = Math.max(0, (end - Date.now()) / 1000); bar.style.width = (s / total * 100) + '%';
+    if (s <= 0) location.reload();
+  }
+  t(); setInterval(t, 250);
+})();
+</script>
+{% else %}
 <div class="wrap narrow voucher">
-  <div style="font-weight:700;letter-spacing:4px;color:#F3B1AD;font-size:14px">{{ 'SHOW AT THE BAR' if v.status=='open' else v.status|upper }}</div>
+  <div style="font-weight:700;letter-spacing:4px;color:#F3B1AD;font-size:14px">{{ 'READY TO USE' if v.status=='open' else v.status|upper }}</div>
   <div class="ring {{ '' if v.status=='open' else 'used' }}"><b>{{ v.quantity }}</b><span style="font-weight:700">{{ v.unit_label }}</span></div>
   {% if v.status == 'open' %}
-    <div class="clock" id="clock" aria-live="off">--:--:--</div>
-    <p class="muted">{{ m.name }} · {{ m.member_no }} · Code <span id="code">{{ v.code }}</span></p>
-    <p>{{ v.staff_note }}</p>
+    <p class="muted">{{ m.name }} · {{ m.member_no }}</p>
     <form method="post" class="stack card" style="text-align:left">
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <label for="pin">Staff PIN</label>
-      <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off" required>
-      <button class="btn white block">Staff: mark as used</button>
+      <p style="margin:0"><b>Only do this at the bar, in front of staff.</b> Your {{ v.title|lower }} {{ 'is' if v.quantity == 1 else 'are' }} used straight away, and the screen staff need to see shows for one minute.</p>
+      <label class="check"><input type="checkbox" name="at_bar" value="1" required> I'm at the bar now</label>
+      <button class="btn white block">Show to staff now</button>
     </form>
     <form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="cancel"><button class="btn ghost small">Cancel voucher and get my credits back</button></form>
-    <script>
-      (function(){var el=document.getElementById('clock');function t(){var d=new Date();el.textContent=d.toLocaleTimeString('en-GB');}t();setInterval(t,1000);})();
-    </script>
   {% elif v.status == 'used' %}
-    <div class="flash">Used at {{ v.used_at[11:19] }} on {{ v.used_at|nicedate }}. Enjoy!</div>
+    <div class="flash">Used at {{ v.used_at[11:16] }} on {{ v.used_at|nicedate }}. Enjoy!</div>
     <a class="btn" href="{{ url_for('member.home') }}">Done</a>
   {% else %}
     <p class="muted">This voucher was cancelled and the credits returned.</p>
   {% endif %}
 </div>
+{% endif %}
 {% endblock %}

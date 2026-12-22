@@ -221,15 +221,6 @@ def redeem(member, reward_id):
     return code
 
 
-def mark_used(code, pin):
-    v = q("SELECT * FROM vouchers WHERE code=?", (code,), one=True)
-    if not v or v["status"] != "open":
-        raise ClubError("This voucher has already been used or cancelled.")
-    if (pin or "").strip() != setting("staff_pin"):
-        raise ClubError("Wrong staff PIN.")
-    ex("UPDATE vouchers SET status='used', used_at=datetime('now') WHERE id=?", (v["id"],))
-
-
 def cancel_voucher(member_id, code):
     v = q("SELECT * FROM vouchers WHERE code=? AND member_id=?", (code, member_id), one=True)
     if not v or v["status"] != "open":

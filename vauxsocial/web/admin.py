@@ -33,9 +33,10 @@ def dashboard():
         "credits_out": q("SELECT COALESCE(SUM(delta),0) c FROM credit_ledger", one=True)["c"],
         "vouchers_30": q("SELECT COUNT(*) c FROM vouchers WHERE status='used' AND used_at >= datetime('now','-30 days')", one=True)["c"],
     }
-    pin_default = setting("staff_pin") == DEFAULT_SETTINGS["staff_pin"]
+    from ..services import redeem
+    pint_problems = redeem.problems()
     recent = q("""SELECT v.*, m.name FROM vouchers v JOIN members m ON m.id=v.member_id ORDER BY v.id DESC LIMIT 10""")
-    return render_template("admin/dashboard.html", stats=stats, pin_default=pin_default, recent=recent,
+    return render_template("admin/dashboard.html", stats=stats, pint_problems=pint_problems, recent=recent,
                            events=club.upcoming_events()[:5])
 
 
@@ -162,7 +163,7 @@ SETTING_FIELDS = [
     ("welcome_gift", "Welcome gift", "text"),
     ("pints_per_credit_note", "How you describe a credit", "text"),
     ("booking_cancel_hours", "Bookings can be cancelled up to (hours before)", "number"),
-    ("staff_pin", "Staff PIN for marking vouchers used", "text"),
+    ("free_pint_item", "Name of the £0 free-pint item in Square (for the end-of-day check)", "text"),
     ("whatsapp_url", "WhatsApp Channel link (optional)", "url"),
     ("pint_words", "Leaderboard: words in a Square item name that mean a pint (comma separated)", "text"),
     ("half_words", "Leaderboard: words that mean a half (counts as 0.5)", "text"),
@@ -183,15 +184,13 @@ def settings():
             if kind == "number" and not val.isdigit():
                 flash(f"{_label} must be a whole number. Nothing was saved.")
                 return redirect(url_for("admin.settings"))
-            if key == "staff_pin" and (not val.isdigit() or len(val) < 4):
-                flash("The staff PIN must be at least 4 digits. Nothing was saved.")
-                return redirect(url_for("admin.settings"))
         old_pct = setting("discount_pct")
         for key, _label, _kind in SETTING_FIELDS:
             set_setting(key, (request.form.get(key) or "").strip())
         if setting("discount_pct") != old_pct:
             _update_codes_in_background()
         set_setting("join_open", "1" if request.form.get("join_open") else "0")
+        set_setting("staff_code_on", "1" if request.form.get("staff_code_on") else "0")
         log("settings updated")
         flash("Settings saved. Price changes apply to new members and future payments.")
         return redirect(url_for("admin.settings"))
@@ -320,12 +319,45 @@ def member(mid):
     return render_template("admin/member.html", m=m, balance=club.balance(mid), ledger=ledger, pays=pays, orders=orders)
 
 
-@bp.route("/redemptions")
+@bp.route("/redemptions", methods=["GET", "POST"])
 @admin_required
 def redemptions():
+    import secrets
+    from datetime import date as _date
+    from ..services import redeem, leaderboard
+    if request.method == "POST":
+        action = request.form.get("action")
+        try:
+            day = _date.fromisoformat(request.form.get("day") or "")
+        except ValueError:
+            day = None
+        if action == "typed" and day:
+            try:
+                rung = float(request.form.get("rung") or "")
+            except ValueError:
+                flash("Type the number of free pints rung in Square.")
+                return redirect(url_for("admin.redemptions"))
+            redeem.record_check(day, rung, "typed")
+            log("pint check typed", f"{day} {rung:g}")
+            flash("Saved.")
+        elif action == "square" and day:
+            try:
+                redeem.check_from_square(day)
+                flash("Checked against Square.")
+            except leaderboard.SquareError as e:
+                flash(str(e))
+        elif action == "newkey":
+            set_setting("staff_key", secrets.token_urlsafe(9))
+            log("staff link changed")
+            flash("New staff page link made. The old link stops working.")
+        return redirect(url_for("admin.redemptions"))
+    if not setting("staff_key"):
+        set_setting("staff_key", secrets.token_urlsafe(9))
     rows = q("""SELECT v.*, m.name, m.member_no FROM vouchers v JOIN members m ON m.id=v.member_id
                 ORDER BY v.id DESC LIMIT 300""")
-    return render_template("admin/redemptions.html", rows=rows)
+    return render_template("admin/redemptions.html", rows=rows, checks=redeem.recent_checks(),
+                           colour=redeem.day_colour(), code_on=redeem.code_on(),
+                           staff_url=url_for("tv.staff", key=setting("staff_key"), _external=True))
 
 
 @bp.route("/log")

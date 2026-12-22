@@ -48,20 +48,25 @@ def test_join_needs_agreement(client):
     assert "agree" in r.get_data(as_text=True)
 
 
-def test_redeem_spends_credits_and_staff_pin_marks_used(app, client):
+def test_redeem_then_show_at_the_bar_uses_it_once(app, client):
     join(client)
-    reward = None
     with app.app_context():
         reward = q("SELECT * FROM rewards WHERE title='2 pints'", one=True)
     r = client.post(f"/me/rewards/{reward['id']}/redeem")
     code = r.headers["Location"].rsplit("/", 1)[1]
     assert bal(app) == 0
-    client.post(f"/me/voucher/{code}", data={"pin": "0000"})
+    # without confirming they're at the bar nothing happens
+    client.post(f"/me/voucher/{code}", data={})
     with app.app_context():
         assert q("SELECT status FROM vouchers WHERE code=?", (code,), one=True)["status"] == "open"
-    client.post(f"/me/voucher/{code}", data={"pin": "1234"})
+    page = client.post(f"/me/voucher/{code}", data={"at_bar": "1"}, follow_redirects=True).get_data(as_text=True)
+    assert 'class="live"' in page and "SHOW TO STAFF" in page
     with app.app_context():
         assert q("SELECT status FROM vouchers WHERE code=?", (code,), one=True)["status"] == "used"
+    # a second tap can't use it again or bring credits back
+    again = client.post(f"/me/voucher/{code}", data={"at_bar": "1"}, follow_redirects=True).get_data(as_text=True)
+    assert "already been used" in again
+    assert bal(app) == 0
 
 
 def test_cannot_redeem_without_enough_credits(app, client):
@@ -164,10 +169,10 @@ def test_admin_settings_change_price_and_pin(app, client):
     data = {}
     with app.app_context():
         data = {k: setting(k) for k, _l, _t in SETTING_FIELDS}
-    data.update(monthly_price_pence="1200", staff_pin="98765", join_open="1")
+    data.update(monthly_price_pence="1200", free_pint_item="Club pint", join_open="1")
     client.post("/admin/settings", data=data)
     with app.app_context():
-        assert setting("monthly_price_pence") == "1200" and setting("staff_pin") == "98765"
+        assert setting("monthly_price_pence") == "1200" and setting("free_pint_item") == "Club pint"
 
 
 def test_admin_pages_need_admin(client):

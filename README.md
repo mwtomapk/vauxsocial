@@ -4,7 +4,7 @@ The Vaux Social website (vauxsocial.co.uk) and the Vaux Club membership:
 
 - **Public site:** home page, the Vaux Club page, joining, membership terms.
 - **Member portal (`/me`):** credit balance, member card with QR code, using credits (live voucher with a ticking clock for the bar), booking tasting nights, activity and payments, cancelling.
-- **Admin (`/admin`):** edit **rewards** (what credits buy, cost, quantity, dates, on/off), **offers** (shown to members, the public site or both, with dates), **tasting nights** (dates, seats, credit cost, public price, guest list), **club settings** (prices, credits per month, discount, welcome gift, staff PIN, joining on/off), members (credit adjustments, welcome gift), redemptions and a change log.
+- **Admin (`/admin`):** edit **rewards** (what credits buy, cost, quantity, dates, on/off), **offers** (shown to members, the public site or both, with dates), **tasting nights** (dates, seats, credit cost, public price, guest list), **club settings** (prices, credits per month, discount, welcome gift, staff code, joining on/off), members (credit adjustments, welcome gift), redemptions and a change log.
 
 Credits only come from a cleared payment or an admin adjustment, and every change is a line in `credit_ledger`.
 
@@ -63,7 +63,7 @@ Shopify set-up: in Shopify's Dev Dashboard create an app for the store with the 
    - Test with card 4242 4242 4242 4242, then swap to live keys and live price IDs.
    - Keep the prices in Admin → Settings the same as the Stripe prices (Stripe is what actually charges).
 5. **Email:** add the domain in Resend, set `RESEND_API_KEY`, so login links are emailed.
-6. **Before launch:** change the staff PIN from 1234 in Admin → Settings, and have the membership terms checked.
+6. **Before launch:** add a £0 "Vaux Club pint" item in Square on both tills, open the staff page link (Admin → Redemptions) on a device behind the bar, and have the membership terms checked.
 
 ## Still to build
 
@@ -82,3 +82,15 @@ Admin → Leaderboard. Add each home game (opponent and date). Past games can be
 - The screen shows venue totals only, never what any one person drank.
 
 Square set-up: create an access token in the Square Developer Dashboard with `ORDERS_READ` and `MERCHANT_PROFILE_READ`, and set `SQUARE_ACCESS_TOKEN` (and `SQUARE_LOCATION_ID` if you have more than one location). Without a token the count is simulated.
+
+## Redeeming at the bar
+
+No PIN and no tokens. A member redeems a reward in the app (credits come off), and at the bar taps **Show to staff now**. The voucher is used at that moment, once, and their phone shows a full-screen live screen for one minute:
+
+- **today's colour**, which changes every day and never repeats two days running;
+- a clock ticking in seconds, their first name and the quantity;
+- with the **staff code** switched on (Settings), a 4-digit code that changes every 10 minutes.
+
+Staff compare it with the **staff page** (link in Admin → Redemptions; keep it out of customers' sight) and ring the pints up as the £0 "Vaux Club pint" item in Square.
+
+**Daily check:** Admin → Redemptions compares pints redeemed in the app with the £0 item rung in Square, each day. With Square connected, yesterday is checked automatically each morning; without it, type the number in. If more were rung than redeemed, the dashboard warns, and that's the time to switch on the staff code.

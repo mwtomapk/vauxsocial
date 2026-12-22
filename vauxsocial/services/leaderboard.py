@@ -148,7 +148,7 @@ def tick(now=None):
 
 
 def credit_pints_on(d):
-    """Pints handed out from member vouchers on a day (credits and tokens)."""
+    """Pints handed out from member vouchers on a day (from credits)."""
     rows = q("""SELECT quantity, unit_label FROM vouchers WHERE status='used' AND substr(used_at,1,10)=?""", (d.isoformat(),))
     return sum(r["quantity"] for r in rows if "PINT" in (r["unit_label"] or "").upper())
 

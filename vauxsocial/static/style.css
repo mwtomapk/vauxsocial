@@ -57,3 +57,19 @@ footer{margin-top:60px;padding:28px 0;border-top:1px solid var(--line);color:var
 @media (prefers-reduced-motion: reduce){.ring{animation:none}}
 .demo{background:#F9DCA4;color:#252832;padding:8px 14px;font-size:13px;text-align:center}
 .qr svg{width:220px;height:220px;display:block;margin:0 auto}
+/* live redemption screen: full-screen in today's colour */
+.live{position:fixed;inset:0;z-index:40;background:var(--day);color:var(--ink,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;overflow:hidden}
+.live-top{font-weight:800;letter-spacing:4px;font-size:14px}
+.live-ring{position:relative;width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;border:8px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:pulse 1.2s ease-in-out infinite}
+.live-ring b{font-size:min(26vw,110px);font-weight:900;line-height:1}
+.live-ring span{font-weight:800;letter-spacing:2px}
+.live-shine{position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.45) 80%,transparent 90%);animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live-name{font-size:34px;font-weight:900;text-transform:uppercase}
+.live-clock{font-size:52px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.live-code{font-size:44px;font-weight:900;letter-spacing:10px;background:rgba(0,0,0,.25);padding:4px 16px}
+.live-day{font-weight:700;opacity:.9}
+.live-bar{width:min(80vw,320px);height:8px;background:rgba(0,0,0,.25)}.live-bar i{display:block;height:100%;background:currentColor}
+.live-note{max-width:320px;opacity:.9;margin:0}
+@media (prefers-reduced-motion: reduce){.live-ring{animation:none}.live-shine{animation-duration:6s}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

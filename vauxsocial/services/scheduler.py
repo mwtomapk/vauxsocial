@@ -35,6 +35,11 @@ def tick(app):
         from . import club
         from ..db import ex
         result = club.run_daily(take_payments=cfg.demo_payments)
+        try:
+            from . import redeem
+            redeem.nightly()
+        except Exception:  # a Square hiccup must not stop the daily job; the check can be run from Admin
+            app.logger.exception("Pint check failed")
         ex("UPDATE job_runs SET result=? WHERE job='daily' AND day=?", (str(result), now.date().isoformat()))
         app.logger.info("Daily job: %s", result)
         return result

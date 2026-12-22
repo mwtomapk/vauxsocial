@@ -29,3 +29,18 @@ def data(key):
     if current_app.config["VS"].demo_square:   # no scheduler needed to try the screen out
         leaderboard.tick()
     return jsonify(leaderboard.board())
+
+
+# ---- staff page: today's colour (and code, if switched on) -------------------------------------------
+
+@bp.route("/staff/<key>")
+def staff(key):
+    from ..services import redeem
+    if not setting("staff_key") or key != setting("staff_key"):
+        abort(404)
+    import time
+    now = time.time()
+    return render_template("staff.html", colour=redeem.day_colour(), code_on=redeem.code_on(),
+                           code=redeem.staff_code(now), prev=redeem.staff_code(now - redeem.CODE_MINUTES * 60),
+                           refresh=min(60, redeem.code_seconds_left(now) + 1),
+                           redeemed=redeem.redeemed_pints(redeem.uk_today()))

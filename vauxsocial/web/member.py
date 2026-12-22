@@ -7,6 +7,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 from ..auth import current_member, member_required
 from ..db import q, setting, today
 from ..services import club, payments
+from ..services import redeem as live
 
 bp = Blueprint("member", __name__, url_prefix="/me")
 
@@ -71,11 +72,17 @@ def voucher(code):
                 club.cancel_voucher(m["id"], code)
                 flash("Voucher cancelled and your credits are back.")
                 return redirect(url_for("member.home"))
-            club.mark_used(code, request.form.get("pin"))
+            if not request.form.get("at_bar"):
+                flash("Tick to confirm you're at the bar first.")
+            else:
+                live.use_now(m["id"], code)
         except club.ClubError as e:
             flash(str(e))
         return redirect(url_for("member.voucher", code=code))
-    return render_template("member/voucher.html", m=m, v=v)
+    secs = live.live_seconds_left(v)
+    return render_template("member/voucher.html", m=m, v=v, live=secs, colour=live.day_colour(),
+                           code=live.staff_code() if live.code_on() else None,
+                           first=(m["name"].split() or [""])[0])
 
 
 @bp.route("/events")
