@@ -45,11 +45,16 @@ def create_app(cfg=None):
 
 
 def _csrf(app):
+    @app.route("/healthz")
+    def healthz():
+        """For Render's health check: answers even when the test-site password is on."""
+        return "ok"
+
     @app.before_request
     def _site_password():
         """A locked test site. Webhooks and the secret TV/staff links still work without it."""
         pw = app.config["VS"].SITE_PASSWORD
-        if not pw or request.endpoint in ("stripe_hook.webhook", "shopify_hook.orders", "static") \
+        if not pw or request.endpoint in ("stripe_hook.webhook", "shopify_hook.orders", "static", "healthz") \
                 or (request.endpoint or "").startswith("tv."):
             return None
         auth = request.authorization

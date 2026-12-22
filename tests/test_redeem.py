@@ -98,6 +98,7 @@ def test_test_site_password_locks_pages_but_not_webhooks_or_tv(app):
     try:
         c = app.test_client()
         assert c.get("/").status_code == 401
+        assert c.get("/healthz").status_code == 200
         ok = {"Authorization": "Basic " + base64.b64encode(b"vaux:letmein").decode()}
         assert c.get("/", headers=ok).status_code == 200
         assert c.post("/stripe/webhook", data="{}").status_code != 401
