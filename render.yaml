@@ -19,9 +19,8 @@ services:
         generateValue: true
       - key: DATABASE_PATH
         value: /data/vauxsocial.sqlite3
-      # The test site's Render address. Change to https://test.vauxsocial.co.uk once that domain is added in Render.
       - key: BASE_URL
-        value: https://vaux-social.onrender.com
+        value: https://test.vauxsocial.co.uk
       - key: SITE_PASSWORD
         sync: false
       - key: ADMIN_EMAILS
